@@ -58,6 +58,13 @@ class BeaconVisaAuthorizationTest {
     }
 
     @Test
+    void deniesResearcherStatusExpiringNow() {
+        var expiringNow = new Visa("iss", RESEARCHER_STATUS, "so", NOW.getEpochSecond());
+
+        assertThat(isSatisfiedBy(List.of(expiringNow, TERMS), NOW)).isFalse();
+    }
+
+    @Test
     void deniesResearcherStatusWithoutExpiry() {
         var noExpiry = new Visa("iss", RESEARCHER_STATUS, "so", null);
 

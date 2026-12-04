@@ -99,7 +99,7 @@ public class VisaVerifier {
             var issuer = claims.getIssuer();
             var type = visaField(claims, "type");
             var expiresAt = claims.getExpirationTime();
-            if (expiresAt != null && expiresAt.getValue() < clock.instant().getEpochSecond()) {
+            if (expiresAt != null && expiresAt.getValue() <= clock.instant().getEpochSecond()) {
                 log.fine(() -> "Skipping expired visa %s from %s".formatted(type, issuer));
                 return Optional.empty();
             }

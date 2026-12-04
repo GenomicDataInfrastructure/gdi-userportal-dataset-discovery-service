@@ -7,6 +7,7 @@ package io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.be
 import io.github.genomicdatainfrastructure.discovery.remote.keycloak.api.KeycloakQueryApi;
 import io.github.genomicdatainfrastructure.discovery.remote.keycloak.model.KeycloakTokenResponse;
 import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,18 @@ class BeaconAuthTest {
         when(visaAuthorization.isAuthorized("token", "Bearer lsaai"))
                 .thenThrow(new WebApplicationException(502));
 
+        assertThat(underTest.hasBeaconAccess("token")).isFalse();
+    }
+
+    @Test
+    void reportsBadGatewayWhenKeycloakIsUnreachable() {
+        when(keycloakQueryApi.retriveIdpTokens(any(), any()))
+                .thenThrow(new ProcessingException("Connection refused"));
+
+        assertThatThrownBy(() -> underTest.retrieveAuthorization("token"))
+                .isInstanceOfSatisfying(WebApplicationException.class,
+                        exception -> assertThat(exception.getResponse().getStatus())
+                                .isEqualTo(502));
         assertThat(underTest.hasBeaconAccess("token")).isFalse();
     }
 

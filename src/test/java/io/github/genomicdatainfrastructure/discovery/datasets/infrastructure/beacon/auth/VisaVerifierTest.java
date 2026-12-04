@@ -63,6 +63,13 @@ class VisaVerifierTest {
     }
 
     @Test
+    void dropsVisaExpiringNow() throws Exception {
+        var visa = visa(ISSUER, JKU, "so", NOW.getEpochSecond(), trustedKey);
+
+        assertThat(underTest.verify(List.of(visa))).isEmpty();
+    }
+
+    @Test
     void dropsVisaFromUntrustedIssuer() throws Exception {
         var visa = visa("https://evil.example.org", "https://evil.example.org/jwks", "so",
                 future(), trustedKey);

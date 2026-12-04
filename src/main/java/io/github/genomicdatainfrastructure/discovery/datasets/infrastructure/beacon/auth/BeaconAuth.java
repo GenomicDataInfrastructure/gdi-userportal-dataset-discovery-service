@@ -7,7 +7,9 @@ package io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.be
 import io.github.genomicdatainfrastructure.discovery.remote.keycloak.api.KeycloakQueryApi;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.java.Log;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
@@ -84,6 +86,10 @@ public class BeaconAuth {
                 return null;
             }
             throw exception;
+        } catch (ProcessingException exception) {
+            log.log(Level.WARNING, exception, () -> "Could not reach Keycloak broker");
+            throw new WebApplicationException("Could not reach Keycloak broker", exception,
+                    Response.Status.BAD_GATEWAY);
         }
     }
 }

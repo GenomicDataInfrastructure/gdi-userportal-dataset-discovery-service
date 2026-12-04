@@ -58,7 +58,7 @@ public class BeaconVisaAuthorization {
         return visas.stream().anyMatch(visa -> type.equals(visa.type())
                 && by.equals(visa.by())
                 && visa.expiresAt() != null
-                && visa.expiresAt() >= now.getEpochSecond());
+                && visa.expiresAt() > now.getEpochSecond());
     }
 
     private static String sha256(String value) {

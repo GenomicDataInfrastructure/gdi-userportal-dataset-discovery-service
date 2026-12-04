@@ -44,12 +44,17 @@ public class BeaconDatasetIdsCollector implements DatasetIdsCollector {
 
     @Override
     public Map<String, Integer> collect(DatasetSearchQuery query, String accessToken) {
-        var beaconAuthorization = beaconAuth.retrieveAuthorization(accessToken);
-
         var beaconQuery = BeaconIndividualsRequestMapper.from(query);
 
-        if (beaconAuthorization == null || (isEmpty(beaconQuery.getQuery().getFilters()) &&
-                isEmpty(beaconQuery.getQuery().getRequestParameters()))) {
+        if (isEmpty(beaconQuery.getQuery().getFilters()) &&
+                isEmpty(beaconQuery.getQuery().getRequestParameters())) {
+            return null;
+        }
+
+        // Throws ForbiddenException without the required visas: the search then falls back to
+        // CKAN-only results with a beaconError.
+        var beaconAuthorization = beaconAuth.retrieveAuthorization(accessToken);
+        if (beaconAuthorization == null) {
             return null;
         }
 

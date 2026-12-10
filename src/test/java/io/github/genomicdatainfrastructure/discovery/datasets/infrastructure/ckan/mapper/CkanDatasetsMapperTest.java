@@ -98,7 +98,7 @@ class CkanDatasetsMapperTest {
         }
 
         @Test
-        void given_publisher_with_note_and_several_types_should_map_the_note_and_the_first_type() {
+        void given_publisher_with_note_and_several_types_should_map_the_note_and_every_type() {
             final var ckanPackage = CkanPackage.builder()
                     .publisher(List.of(
                             CkanAgent.builder()
@@ -120,32 +120,12 @@ class CkanDatasetsMapperTest {
                         assertThat(publisher.getPublisherNote())
                                 .isEqualTo("Publisher example note");
                         assertThat(publisher.getPublisherType())
-                                .isEqualTo(getValueLabel("Company",
-                                        "http://purl.org/adms/publishertype/Company"));
+                                .containsExactly(
+                                        getValueLabel("Company",
+                                                "http://purl.org/adms/publishertype/Company"),
+                                        getValueLabel("National authority",
+                                                "http://purl.org/adms/publishertype/NationalAuthority"));
                     });
-        }
-
-        @Test
-        void given_publisher_type_list_starting_with_an_empty_entry_should_map_the_first_usable_type() {
-            final var ckanPackage = CkanPackage.builder()
-                    .publisher(List.of(
-                            CkanAgent.builder()
-                                    .name("publisherName")
-                                    .publisherType(List.of(
-                                            CkanValueLabel.builder().name(null).displayName(null)
-                                                    .build(),
-                                            getCkanValueLabel("National authority",
-                                                    "http://purl.org/adms/publishertype/NationalAuthority")))
-                                    .build()))
-                    .build();
-
-            final var actual = mapper.map(ckanPackage);
-
-            assertThat(actual.getPublishers())
-                    .singleElement()
-                    .extracting(Agent::getPublisherType)
-                    .isEqualTo(getValueLabel("National authority",
-                            "http://purl.org/adms/publishertype/NationalAuthority"));
         }
 
         @Test
@@ -160,28 +140,8 @@ class CkanDatasetsMapperTest {
                     .singleElement()
                     .satisfies(publisher -> {
                         assertThat(publisher.getPublisherNote()).isNull();
-                        assertThat(publisher.getPublisherType()).isNull();
+                        assertThat(publisher.getPublisherType()).isEmpty();
                     });
-        }
-
-        @Test
-        void given_publisher_type_that_is_null_should_leave_it_empty() {
-            final var ckanPackage = CkanPackage.builder()
-                    .publisher(List.of(
-                            CkanAgent.builder().name("publisherName").publisherType(null).build()))
-                    .build();
-
-            final var actual = mapper.map(ckanPackage);
-
-            assertThat(actual.getPublishers())
-                    .singleElement()
-                    .extracting(Agent::getPublisherType)
-                    .isNull();
-        }
-
-        @Test
-        void given_no_publisher_type_list_first_publisher_type_should_be_null() {
-            assertThat(mapper.firstPublisherType(null)).isNull();
         }
 
         @Test
@@ -204,6 +164,38 @@ class CkanDatasetsMapperTest {
                                 .isEqualTo(parse("2024-01-01T00:00:00+00:00"));
                         assertThat(distribution.getModifiedAt())
                                 .isEqualTo(parse("2024-02-02T00:00:00+00:00"));
+                    });
+        }
+
+        @Test
+        void given_dates_in_the_formats_ckan_serves_should_map_them_to_utc() {
+            assertThat(mapper.map("2024-01-01T10:00:00+02:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+02:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00.123456"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01")).isEqualTo(parse("2024-01-01T00:00:00+00:00"));
+        }
+
+        @Test
+        void given_a_date_that_cannot_be_read_should_map_it_to_null_instead_of_failing() {
+            final var ckanPackage = CkanPackage.builder()
+                    .resources(List.of(
+                            CkanResource.builder()
+                                    .id("resource_id")
+                                    .issued("not a date")
+                                    .modified("2024-13-45")
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getDistributions())
+                    .singleElement()
+                    .satisfies(distribution -> {
+                        assertThat(distribution.getCreatedAt()).isNull();
+                        assertThat(distribution.getModifiedAt()).isNull();
                     });
         }
 
@@ -242,7 +234,7 @@ class CkanDatasetsMapperTest {
                     .languages(getValueLabels("language", "en", 2))
                     .hasVersions(getValueLabels("version", "1"))
                     .creators(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .openingHours(List.of())
                                     .specialOpeningHours(List.of())
                                     .name("creatorName")
@@ -255,7 +247,7 @@ class CkanDatasetsMapperTest {
                                     .country(List.of(getValueLabel("Netherlands",
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of(
-                                            Agent.builder()
+                                            Agent.builder().publisherType(List.of())
                                                     .openingHours(List.of())
                                                     .specialOpeningHours(List.of())
                                                     .name("Parent Org 1")
@@ -264,7 +256,7 @@ class CkanDatasetsMapperTest {
                                                     .build()
                                     ))
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .openingHours(List.of())
                                     .specialOpeningHours(List.of())
                                     .name("creatorName2")
@@ -280,7 +272,7 @@ class CkanDatasetsMapperTest {
                                     .build()
                     ))
                     .publishers(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .openingHours(List.of())
                                     .specialOpeningHours(List.of())
                                     .name("publisherName")
@@ -294,7 +286,7 @@ class CkanDatasetsMapperTest {
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of())
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .openingHours(List.of())
                                     .specialOpeningHours(List.of())
                                     .name("publisherName2")
@@ -418,7 +410,7 @@ class CkanDatasetsMapperTest {
                             getValueLabel("Code Label Two", "http://example.com/code2", 8)))
                     .codingSystem(List.of(
                             getValueLabel("Coding System", "http://example.com/codingSystem")))
-                    .hdab(List.of(Agent.builder()
+                    .hdab(List.of(Agent.builder().publisherType(List.of())
                             .openingHours(List.of())
                             .specialOpeningHours(List.of())
                             .name("EU Health Data Access Body")
@@ -959,7 +951,7 @@ class CkanDatasetsMapperTest {
                     .datasetType("type")
                     .isSeries(false)
                     .description("notes")
-                    .publishers(List.of(Agent.builder()
+                    .publishers(List.of(Agent.builder().publisherType(List.of())
                             .openingHours(List.of())
                             .specialOpeningHours(List.of())
                             .name("publisherName")
@@ -973,7 +965,7 @@ class CkanDatasetsMapperTest {
                                     "http://publications.europa.eu/resource/authority/country/NLD")))
                             .actedOnBehalfOf(List.of())
                             .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .openingHours(List.of())
                                     .specialOpeningHours(List.of())
                                     .name("publisherName2")

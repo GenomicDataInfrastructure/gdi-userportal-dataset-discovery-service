@@ -23,6 +23,12 @@ public class CkanValueLabelDeserializer extends JsonDeserializer<CkanValueLabel>
             DeserializationContext context) throws IOException {
         JsonNode node = parser.getCodec().readTree(parser);
 
+        if (node != null && node.isArray()) {
+            // Fail visibly: reading one entry of a list would silently drop the others.
+            return context.reportInputMismatch(CkanValueLabel.class,
+                    "A value and label cannot be read from a list");
+        }
+
         if (node == null || node.isNull() || node.isMissingNode()) {
             return null;
         }

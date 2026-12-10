@@ -30,15 +30,45 @@ public class CkanRightDeserializer extends JsonDeserializer<CkanRight> {
         }
 
         if (!node.isObject()) {
-            return of(null, CkanLocalizedTextDeserializer.firstText(node));
+            return of(null, firstText(node));
         }
 
-        var uri = CkanLocalizedTextDeserializer.firstText(node.get("uri"));
+        var uri = firstText(node.get("uri"));
         var label = StringUtils.firstNonBlank(
-                CkanLocalizedTextDeserializer.firstText(node.get("label")),
-                CkanLocalizedTextDeserializer.firstText(node.get("label_translated")));
+                firstText(node.get("label")),
+                firstText(node.get("label_translated")));
 
         return of(uri, label);
+    }
+
+    /**
+     * Returns the first non-blank text of a string or a text per language, English first, or
+     * {@code null} when there is none.
+     */
+    private static String firstText(JsonNode node) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return null;
+        }
+
+        if (node.isValueNode()) {
+            return StringUtils.trimToNull(node.asText());
+        }
+
+        if (node.isObject()) {
+            var preferred = firstText(node.get("en"));
+            if (preferred != null) {
+                return preferred;
+            }
+        }
+
+        for (JsonNode child : node) {
+            var text = firstText(child);
+            if (text != null) {
+                return text;
+            }
+        }
+
+        return null;
     }
 
     private static CkanRight of(String uri, String label) {

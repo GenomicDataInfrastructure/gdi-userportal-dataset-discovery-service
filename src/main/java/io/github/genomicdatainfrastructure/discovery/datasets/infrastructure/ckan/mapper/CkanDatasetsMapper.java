@@ -21,6 +21,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -338,34 +339,41 @@ public interface CkanDatasetsMapper {
 
     /*
      * A variable title is the text in the language of the request that CKAN resolved, or, when a
-     * title was typed without a language, the text of title_translated.
+     * title was typed without a language, title_translated, a text per language.
      */
     @Named("variableGroupTitle")
     default String variableGroupTitle(CkanVariableGroup group) {
-        return StringUtils.trimToNull(StringUtils.firstNonBlank(group.getTitle(), textOf(group
-                .getTitleTranslated())));
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(group.getTitle(), translatedText(
+                group.getTitleTranslated())));
     }
 
     @Named("variableTableTitle")
     default String variableTableTitle(CkanVariableTable table) {
-        return StringUtils.trimToNull(StringUtils.firstNonBlank(table.getTitle(), textOf(table
-                .getTitleTranslated())));
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(table.getTitle(), translatedText(
+                table.getTitleTranslated())));
     }
 
     @Named("variableColumnTitle")
     default String variableColumnTitle(CkanVariableColumn column) {
-        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getTitle(), textOf(column
-                .getTitleTranslated())));
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getTitle(), translatedText(
+                column.getTitleTranslated())));
     }
 
     @Named("variableColumnDescription")
     default String variableColumnDescription(CkanVariableColumn column) {
-        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getDescription(), textOf(
-                column.getDescriptionTranslated())));
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getDescription(),
+                translatedText(column.getDescriptionTranslated())));
     }
 
-    private static String textOf(CkanLocalizedText text) {
-        return text == null ? null : text.getText();
+    /** The English text of a text per language, or the first text that has a value. */
+    private static String translatedText(Map<String, String> texts) {
+        if (texts == null) {
+            return null;
+        }
+
+        return StringUtils.firstNonBlank(
+                texts.get("en"),
+                texts.values().stream().filter(StringUtils::isNotBlank).findFirst().orElse(null));
     }
 
     /**

@@ -14,35 +14,27 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.IOException;
 
 /**
- * Handles CKAN value-label fields provided either as objects or plain strings. A list is read as
- * its first usable entry, because the metadata profile of a CKAN deployment can serve a list where
- * another profile serves a single value.
+ * Handles CKAN value-label fields provided either as objects or plain strings.
  */
 public class CkanValueLabelDeserializer extends JsonDeserializer<CkanValueLabel> {
 
     @Override
     public CkanValueLabel deserialize(JsonParser parser,
             DeserializationContext context) throws IOException {
-        return fromNode(parser.getCodec().readTree(parser));
-    }
+        JsonNode node = parser.getCodec().readTree(parser);
 
-    private static CkanValueLabel fromNode(JsonNode node) {
+        if (node != null && node.isArray()) {
+            // Fail visibly: reading one entry of a list would silently drop the others.
+            return context.reportInputMismatch(CkanValueLabel.class,
+                    "A value and label cannot be read from a list");
+        }
+
         if (node == null || node.isNull() || node.isMissingNode()) {
             return null;
         }
 
         if (node.isTextual()) {
             return fromText(node.asText());
-        }
-
-        if (node.isArray()) {
-            for (JsonNode element : node) {
-                var valueLabel = fromNode(element);
-                if (valueLabel != null) {
-                    return valueLabel;
-                }
-            }
-            return null;
         }
 
         if (!node.isObject()) {

@@ -117,9 +117,9 @@ service has no setting for it: it reads what the deployment serves.
   deployment does not use that profile. The checksum is `hash` for `gdi_current` and the checksum entity for
   R8, and both end up in `checksum` and `checksumAlgorithm`.
 - **Unknown properties** are ignored, so a profile with more fields than this service knows does not fail.
-- **A text served as a list or an object** (a list of texts, or a text per language) uses its first text,
-  English first, and is reported once per field in the log (`LenientTextProblemHandler`). Other mismatches
-  still fail.
+- **Unexpected shapes fail.** Apart from one value read as a list, a field that arrives in another shape than
+  the model declares (a list where a text is expected, say) fails the request instead of being repaired by
+  dropping values. Fix the model when a profile serves a new shape.
 
 To support a property of a new profile: add it to `ckan.yaml` (as an array when any profile may serve several
 values) and to `discovery.yaml`, add its `@Mapping` to `CkanDatasetsMapper`, and add a case to

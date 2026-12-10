@@ -662,20 +662,20 @@ components:
           type: array
           items:
             type: string
-    CkanLocalizedText:
+    CkanTranslatedText:
       description: >-
-        A text per language, or a plain string typed without a language. It is read as its first
-        text, English first, and is only used when the text is not already resolved to the
-        language of the request.
-      properties:
-        text:
-          type: string
+        A text per language, for example {"en": "Title", "nl": "Titel"}. The variables of a dataset
+        are not part of a scheming schema, so CKAN serves their texts as stored and does not resolve
+        them to the language of the request.
+      type: object
+      additionalProperties:
+        type: string
     CkanVariableGroup:
       properties:
         title:
           type: string
         title_translated:
-          $ref: "#/components/schemas/CkanLocalizedText"
+          $ref: "#/components/schemas/CkanTranslatedText"
         tables:
           type: array
           items:
@@ -685,7 +685,7 @@ components:
         title:
           type: string
         title_translated:
-          $ref: "#/components/schemas/CkanLocalizedText"
+          $ref: "#/components/schemas/CkanTranslatedText"
         keyword:
           type: array
           items:
@@ -703,11 +703,11 @@ components:
         title:
           type: string
         title_translated:
-          $ref: "#/components/schemas/CkanLocalizedText"
+          $ref: "#/components/schemas/CkanTranslatedText"
         description:
           type: string
         description_translated:
-          $ref: "#/components/schemas/CkanLocalizedText"
+          $ref: "#/components/schemas/CkanTranslatedText"
         datatype:
           type: string
         property_url:

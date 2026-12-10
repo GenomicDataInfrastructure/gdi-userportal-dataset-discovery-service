@@ -146,7 +146,7 @@ class MetadataProfileShapesTest {
                     "title": "Group",
                     "title_translated": {"en": "Group", "nl": "Groep"},
                     "tables": [{
-                      "title_translated": "Typed without a language",
+                      "title_translated": {"nl": "Tabel", "en": "Table in English"},
                       "keyword": ["k1"],
                       "url": "https://example.org/table.csv",
                       "columns": [{
@@ -234,7 +234,7 @@ class MetadataProfileShapesTest {
             assertThat(group.getTitle()).isEqualTo("Group");
 
             var table = group.getTables().getFirst();
-            assertThat(table.getTitle()).isEqualTo("Typed without a language");
+            assertThat(table.getTitle()).isEqualTo("Table in English");
             assertThat(table.getKeyword()).containsExactly("k1");
             assertThat(table.getUrl()).isEqualTo("https://example.org/table.csv");
 
@@ -305,51 +305,6 @@ class MetadataProfileShapesTest {
         }
 
         @Test
-        void a_text_served_as_a_list_uses_its_first_text() throws JsonProcessingException {
-            assertThat(retrieve("""
-                    {"id": "x", "title": "T", "notes": "N", "version": ["", "2.0", "3.0"]}
-                    """).getVersion()).isEqualTo("2.0");
-        }
-
-        @Test
-        void a_text_served_per_language_uses_english_first() throws JsonProcessingException {
-            assertThat(retrieve("""
-                    {"id": "x", "title": "T", "notes": "N", "version": {"nl": "Een", "en": "One"}}
-                    """).getVersion()).isEqualTo("One");
-        }
-
-        @Test
-        void a_text_served_per_language_without_english_uses_the_first_language() throws JsonProcessingException {
-            assertThat(retrieve("""
-                    {"id": "x", "title": "T", "notes": "N", "version": {"nl": "Een"}}
-                    """).getVersion()).isEqualTo("Een");
-        }
-
-        @Test
-        void a_nested_text_served_as_a_list_uses_its_first_text() throws JsonProcessingException {
-            var dataset = retrieve("""
-                    {"id": "x", "title": "T", "notes": "N",
-                     "resources": [{"id": "r", "name": "D", "description": ["First", "Second"]}]}
-                    """);
-
-            assertThat(dataset.getDistributions().getFirst().getDescription()).isEqualTo("First");
-        }
-
-        @Test
-        void a_value_label_served_as_a_list_uses_its_first_usable_entry() throws JsonProcessingException {
-            var dataset = retrieve("""
-                    {"id": "x", "title": "T", "notes": "N",
-                     "access_rights": [
-                       "",
-                       {"name": "http://example.org/open", "display_name": "Open"},
-                       {"name": "http://example.org/closed", "display_name": "Closed"}
-                     ]}
-                    """);
-
-            assertThat(dataset.getAccessRights().getLabel()).isEqualTo("Open");
-        }
-
-        @Test
         void a_rights_list_leaves_out_blank_statements() throws JsonProcessingException {
             var dataset = retrieve("""
                     {"id": "x", "title": "T", "notes": "N",
@@ -414,24 +369,32 @@ class MetadataProfileShapesTest {
         }
 
         @Test
-        void a_mismatch_that_is_not_a_text_still_fails() {
+        void a_text_served_as_a_list_fails_instead_of_losing_values() {
             assertThatThrownBy(() -> retrieve("""
-                    {"id": "x", "title": "T", "notes": "N", "number_of_records": {"a": 1}}
+                    {"id": "x", "title": "T", "notes": "N", "version": ["1.0", "2.0"]}
                     """)).isInstanceOf(MismatchedInputException.class);
         }
 
         @Test
-        void the_search_result_shows_the_first_usable_dataset_type() throws JsonProcessingException {
-            var ckanPackage = objectMapper.readValue("""
-                    {"id": "x", "title": "T",
-                     "dcat_type": [
-                       {"name": " ", "display_name": " "},
-                       {"name": "http://example.org/type/b", "display_name": "Type B"}
-                     ]}
-                    """, CkanPackage.class);
+        void a_text_served_per_language_where_a_text_is_expected_fails() {
+            assertThatThrownBy(() -> retrieve("""
+                    {"id": "x", "title": "T", "notes": "N", "version": {"en": "One"}}
+                    """)).isInstanceOf(MismatchedInputException.class);
+        }
 
-            assertThat(mapper.mapToSearchedDataset(ckanPackage).getDatasetType())
-                    .isEqualTo("Type B");
+        @Test
+        void a_value_label_served_as_a_list_fails_instead_of_losing_values() {
+            assertThatThrownBy(() -> retrieve("""
+                    {"id": "x", "title": "T", "notes": "N",
+                     "access_rights": [{"name": "http://example.org/open", "display_name": "Open"}]}
+                    """)).isInstanceOf(MismatchedInputException.class);
+        }
+
+        @Test
+        void a_mismatch_that_is_not_a_text_still_fails() {
+            assertThatThrownBy(() -> retrieve("""
+                    {"id": "x", "title": "T", "notes": "N", "number_of_records": {"a": 1}}
+                    """)).isInstanceOf(MismatchedInputException.class);
         }
     }
 }

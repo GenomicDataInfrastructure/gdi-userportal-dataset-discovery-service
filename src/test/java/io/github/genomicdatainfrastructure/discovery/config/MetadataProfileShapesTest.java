@@ -379,6 +379,41 @@ class MetadataProfileShapesTest {
         }
 
         @Test
+        void an_empty_hash_algorithm_does_not_hide_the_algorithm_of_the_checksum_entity() throws JsonProcessingException {
+            var dataset = retrieve(
+                    """
+                            {"id": "x", "title": "T", "notes": "N",
+                             "resources": [{"id": "r", "name": "D", "description": "D",
+                               "hash": "abc123",
+                               "hash_algorithm": {"name": "", "display_name": " "},
+                               "checksum": [{"algorithm": "http://spdx.org/rdf/terms#checksumAlgorithm_sha256",
+                                             "checksum_value": "def456"}]}]}
+                            """);
+
+            var distribution = dataset.getDistributions().getFirst();
+            assertThat(distribution.getChecksum()).isEqualTo("abc123");
+            assertThat(distribution.getChecksumAlgorithm().getValue()).isEqualTo(
+                    "http://spdx.org/rdf/terms#checksumAlgorithm_sha256");
+        }
+
+        @Test
+        void checksum_entities_without_a_value_or_an_algorithm_are_skipped() throws JsonProcessingException {
+            var dataset = retrieve(
+                    """
+                            {"id": "x", "title": "T", "notes": "N",
+                             "resources": [{"id": "r", "name": "D", "description": "D",
+                               "checksum": [{}, {"checksum_value": " "},
+                                            {"algorithm": "http://example.org/sha256"},
+                                            {"checksum_value": "abc123"}]}]}
+                            """);
+
+            var distribution = dataset.getDistributions().getFirst();
+            assertThat(distribution.getChecksum()).isEqualTo("abc123");
+            assertThat(distribution.getChecksumAlgorithm().getValue())
+                    .isEqualTo("http://example.org/sha256");
+        }
+
+        @Test
         void a_mismatch_that_is_not_a_text_still_fails() {
             assertThatThrownBy(() -> retrieve("""
                     {"id": "x", "title": "T", "notes": "N", "number_of_records": {"a": 1}}

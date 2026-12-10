@@ -402,33 +402,46 @@ public interface CkanDatasetsMapper {
     }
 
     /**
-     * The checksum is the plain {@code hash} of gdi_current, or the checksum value of the entity
-     * that R8 has.
+     * The checksum is the plain {@code hash} of gdi_current, or the value of the first R8 checksum
+     * entity that has one.
      */
     @Named("checksumValue")
     default String checksumValue(CkanResource resource) {
         return StringUtils.firstNonBlank(
                 resource.getHash(),
-                firstChecksum(resource).map(CkanChecksum::getChecksumValue).orElse(null));
+                checksums(resource)
+                        .map(CkanChecksum::getChecksumValue)
+                        .filter(StringUtils::isNotBlank)
+                        .findFirst()
+                        .orElse(null));
     }
 
+    /**
+     * The algorithm is the plain {@code hash_algorithm} of gdi_current when that maps to a value
+     * (an empty value and label is no algorithm), or the algorithm of the first R8 checksum entity
+     * that has one. Value and algorithm are each taken from the first entity that has them.
+     */
     @Named("checksumAlgorithm")
     default ValueLabel checksumAlgorithm(CkanResource resource) {
-        var algorithm = resource.getHashAlgorithm() != null
-                ? resource.getHashAlgorithm()
-                : firstChecksum(resource).map(CkanChecksum::getAlgorithm).orElse(null);
-
-        return map(algorithm);
-    }
-
-    private static Optional<CkanChecksum> firstChecksum(CkanResource resource) {
-        if (resource.getChecksum() == null) {
-            return Optional.empty();
+        var algorithm = map(resource.getHashAlgorithm());
+        if (algorithm != null) {
+            return algorithm;
         }
 
-        return resource.getChecksum().stream()
+        return checksums(resource)
+                .map(CkanChecksum::getAlgorithm)
+                .map(this::map)
                 .filter(Objects::nonNull)
-                .findFirst();
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static Stream<CkanChecksum> checksums(CkanResource resource) {
+        if (resource.getChecksum() == null) {
+            return Stream.empty();
+        }
+
+        return resource.getChecksum().stream().filter(Objects::nonNull);
     }
 
     /**

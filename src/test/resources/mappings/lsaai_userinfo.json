@@ -1,0 +1,19 @@
+{
+    "request": {
+        "method": "POST",
+        "url": "/lsaai/userinfo"
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "sub": "test-user@lifescience-ri.eu",
+            "ga4gh_passport_v1": [
+                "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InRlc3QtdmlzYS1rZXkiLCJqa3UiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAvbHNhYWkvandrcyJ9.eyJnYTRnaF92aXNhX3YxIjp7InR5cGUiOiJSZXNlYXJjaGVyU3RhdHVzIiwidmFsdWUiOiJodHRwczovL2RvaS5vcmcvMTAuMTAzOC9zNDE0MzEtMDE4LTAyMTkteSIsInNvdXJjZSI6Imh0dHBzOi8vZXhhbXBsZS5vcmcvc291cmNlIiwiYnkiOiJzbyIsImFzc2VydGVkIjoxNzAwMDAwMDAwfSwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo0MDAwL2xzYWFpIiwic3ViIjoidGVzdC11c2VyQGxpZmVzY2llbmNlLXJpLmV1IiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9.1jjoKWDQUxlHW0Sjwmh_Wjtg1U29PELyNtCewupd6qNWWVxFgjMh5mAVcESOGWK7jY6LBXunc68DNs3sLXkW7Zp_AV6yVnhgLwtN-QKvLDEOoITSujduetupCOpFPLbG9j4mCfSyJ67t_qD2Tq-oZ1PFDyA7XrzM-JbpPYaHEeys6g4FHdAlrdQGBD6Dg72zkbo5Md__jWNuQZwlCuGCH8lqjta7XGG51uUEri7yZylKegXNQ730XHt797QZfrnHKptquPTiQ6YNLKctRD6-99WmLDzjcbPEOifQXLhcdcvuETZtSagY3r5RETmbhZT4ZURs5Thjld75qWKA3qg6hg",
+                "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InRlc3QtdmlzYS1rZXkiLCJqa3UiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAvbHNhYWkvandrcyJ9.eyJnYTRnaF92aXNhX3YxIjp7InR5cGUiOiJBY2NlcHRlZFRlcm1zQW5kUG9saWNpZXMiLCJ2YWx1ZSI6Imh0dHBzOi8vZG9pLm9yZy8xMC4xMDM4L3M0MTQzMS0wMTgtMDIxOS15Iiwic291cmNlIjoiaHR0cHM6Ly9leGFtcGxlLm9yZy9zb3VyY2UiLCJieSI6InNlbGYiLCJhc3NlcnRlZCI6MTcwMDAwMDAwMH0sImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDAwMC9sc2FhaSIsInN1YiI6InRlc3QtdXNlckBsaWZlc2NpZW5jZS1yaS5ldSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.xUiF7ZQGbjPO1xN4qd5QP-4MfJmXyIaEmrIexhy3GjhZ09NhB9Z9FAxEZ8LTbQ7NOH0UFVmLNSCpxdBQJolerlOM0isNGTpv3Sz9d0jffWre8blaE620WQlTFxbGeLJQbVqLV6SvqEDVDZoDWBspuk_tv3UH3Ti-TJSdpcVLZ-vu9YPhTemEzoxjhOT5Tmsph0oM2n-Sd0d-gioELXO37P7Dg4xn40TD-CYsrM9CZ09TQ9YaxXcO60ddIFsoYBsFC5SO-Gqst6L5NvOwTj2q5XwQFGTI3lYLNn-M3tUK-6305faC9nFClYHRG0WCtwvYMwRYCgZz4TnuPxTXC63Pog"
+            ]
+        }
+    }
+}

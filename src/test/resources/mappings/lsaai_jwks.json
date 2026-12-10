@@ -1,0 +1,24 @@
+{
+    "request": {
+        "method": "GET",
+        "url": "/lsaai/jwks"
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "keys": [
+                {
+                    "kty": "RSA",
+                    "n": "2YSf5OxTY1asDMX_KAJAnjegied9sKHa9Q8KpYrzE554DgpDWRx6J9f-6Iuq7MltFB1Ogtc2YeDcv2vSuovbwP-44D5DuBk9okdCCoJ-swDU9MdfnujMNI6y3w6Y9_qWwr0tuTqBUJstrrgpyMksBCLN4_50AntUXX6oMA1pteAgq3eodEF_6XLi17Y8KgzVeoQFzahUtedJVxTVWaeb1A2hN0mvXecj8cO1caxppTReLMtwe4LSwVMLHF9rvd45ocvKO4T1oG5P5vxCZbzPn4xUWYf2Fuzz_wonvDG6jdV4gukJa_dPMdHEMcZ58aNxxNnCe_qoe-Sx-VDQfWT_ww",
+                    "e": "AQAB",
+                    "kid": "test-visa-key",
+                    "alg": "RS256",
+                    "use": "sig"
+                }
+            ]
+        }
+    }
+}

@@ -980,7 +980,11 @@ components:
           title: publisher note
           description: A description of the activities of the agent.
         publisherType:
-          $ref: "#/components/schemas/ValueLabel"
+          type: array
+          title: publisher type
+          description: Type of organisation of the agent.
+          items:
+            $ref: "#/components/schemas/ValueLabel"
         identifier:
           type: array
           title: identifier

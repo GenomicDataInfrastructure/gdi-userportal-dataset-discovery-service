@@ -11,6 +11,7 @@ import io.quarkus.test.junit.QuarkusTest;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.startsWith;
 
 @QuarkusTest
 class RetrieveDatasetTest extends BaseTest {
@@ -52,7 +53,9 @@ class RetrieveDatasetTest extends BaseTest {
                 .when()
                 .get("/api/v1/datasets/e1b3eff9-13eb-48b0-b180-7ecb76b84454")
                 .then()
-                .statusCode(200);
+                .statusCode(200)
+                .body("distributions[0].createdAt", startsWith("2024-01-01T00:00:00"))
+                .body("distributions[0].modifiedAt", startsWith("2024-02-02T00:00:00"));
     }
 
     @Test

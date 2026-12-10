@@ -23,6 +23,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 import static org.mapstruct.CollectionMappingStrategy.ADDER_PREFERRED;
@@ -31,8 +33,7 @@ import static org.mapstruct.NullValueCheckStrategy.ALWAYS;
 @Mapper(componentModel = "jakarta", nullValueCheckStrategy = ALWAYS, nullValueIterableMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, collectionMappingStrategy = ADDER_PREFERRED)
 public interface CkanDatasetsMapper {
 
-    DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(
-            "yyyy-MM-dd'T'HH:mm:ss.SSSSSS");
+    Logger LOGGER = Logger.getLogger(CkanDatasetsMapper.class.getName());
 
     @Mapping(target = "description", source = "notes")
     @Mapping(target = "themes", source = "theme")
@@ -132,8 +133,8 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "languages", source = "language")
     @Mapping(target = "retentionPeriod", source = "retentionPeriod")
     @Mapping(target = "accessService", source = "accessServices")
-    @Mapping(target = "createdAt", source = "issuedDate")
-    @Mapping(target = "modifiedAt", source = "modifiedDate")
+    @Mapping(target = "createdAt", source = "issued")
+    @Mapping(target = "modifiedAt", source = "modified")
     @Mapping(target = "title", source = "name")
     @Mapping(target = "license", source = "license")
     @Mapping(target = "mediaType", source = "mimetype")
@@ -302,12 +303,20 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "url", source = "url")
     @Mapping(target = "homepage", source = "homepage")
     @Mapping(target = "type", source = "type")
+    @Mapping(target = "publisherNote", source = "publisherNote")
+    @Mapping(target = "publisherType", source = "publisherType")
     @Mapping(target = "identifier", source = "identifier")
     @Mapping(target = "country", source = "country")
     @Mapping(target = "actedOnBehalfOf", source = "actedOnBehalfOf")
     @Mapping(target = "spatial", ignore = true)
     Agent map(CkanAgent ckanAgent);
 
+    /**
+     * CKAN serves a date as an offset timestamp, as a local timestamp (with or without fractions of
+     * a
+     * second, read as UTC) or as a plain date (midnight UTC). A value that is none of these maps to
+     * null and is logged: one malformed date must not make the whole dataset unreadable.
+     */
     default OffsetDateTime map(String date) {
         if (StringUtils.isBlank(date)) {
             return null;
@@ -320,9 +329,14 @@ public interface CkanDatasetsMapper {
             if (dateToParse.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$")) {
                 dateToParse += "T00:00:00.000000";
             }
-            return LocalDateTime.parse(dateToParse, DATE_FORMATTER)
-                    .truncatedTo(ChronoUnit.SECONDS)
-                    .atOffset(ZoneOffset.UTC);
+            try {
+                return LocalDateTime.parse(dateToParse, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                        .truncatedTo(ChronoUnit.SECONDS)
+                        .atOffset(ZoneOffset.UTC);
+            } catch (DateTimeParseException ignored) {
+                LOGGER.log(Level.WARNING, "Ignoring a date that cannot be read: {0}", date);
+                return null;
+            }
         }
     }
 

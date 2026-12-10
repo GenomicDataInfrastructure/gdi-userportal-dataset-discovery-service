@@ -94,6 +94,119 @@ class CkanDatasetsMapperTest {
         }
 
         @Test
+        void given_publisher_with_note_and_several_types_should_map_the_note_and_every_type() {
+            final var ckanPackage = CkanPackage.builder()
+                    .publisher(List.of(
+                            CkanAgent.builder()
+                                    .name("publisherName")
+                                    .publisherNote("Publisher example note")
+                                    .publisherType(List.of(
+                                            getCkanValueLabel("Company",
+                                                    "http://purl.org/adms/publishertype/Company"),
+                                            getCkanValueLabel("National authority",
+                                                    "http://purl.org/adms/publishertype/NationalAuthority")))
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getPublishers())
+                    .singleElement()
+                    .satisfies(publisher -> {
+                        assertThat(publisher.getPublisherNote())
+                                .isEqualTo("Publisher example note");
+                        assertThat(publisher.getPublisherType())
+                                .containsExactly(
+                                        getValueLabel("Company",
+                                                "http://purl.org/adms/publishertype/Company"),
+                                        getValueLabel("National authority",
+                                                "http://purl.org/adms/publishertype/NationalAuthority"));
+                    });
+        }
+
+        @Test
+        void given_publisher_without_note_and_types_should_leave_them_empty() {
+            final var ckanPackage = CkanPackage.builder()
+                    .publisher(List.of(CkanAgent.builder().name("publisherName").build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getPublishers())
+                    .singleElement()
+                    .satisfies(publisher -> {
+                        assertThat(publisher.getPublisherNote()).isNull();
+                        assertThat(publisher.getPublisherType()).isEmpty();
+                    });
+        }
+
+        @Test
+        void given_resource_with_issued_and_modified_should_map_release_and_modification_date() {
+            final var ckanPackage = CkanPackage.builder()
+                    .resources(List.of(
+                            CkanResource.builder()
+                                    .id("resource_id")
+                                    .issued("2024-01-01T00:00:00+00:00")
+                                    .modified("2024-02-02T00:00:00+00:00")
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getDistributions())
+                    .singleElement()
+                    .satisfies(distribution -> {
+                        assertThat(distribution.getCreatedAt())
+                                .isEqualTo(parse("2024-01-01T00:00:00+00:00"));
+                        assertThat(distribution.getModifiedAt())
+                                .isEqualTo(parse("2024-02-02T00:00:00+00:00"));
+                    });
+        }
+
+        @Test
+        void given_dates_in_the_formats_ckan_serves_should_map_them_to_utc() {
+            assertThat(mapper.map("2024-01-01T10:00:00+02:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+02:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00.123456"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01")).isEqualTo(parse("2024-01-01T00:00:00+00:00"));
+        }
+
+        @Test
+        void given_a_date_that_cannot_be_read_should_map_it_to_null_instead_of_failing() {
+            final var ckanPackage = CkanPackage.builder()
+                    .resources(List.of(
+                            CkanResource.builder()
+                                    .id("resource_id")
+                                    .issued("not a date")
+                                    .modified("2024-13-45")
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getDistributions())
+                    .singleElement()
+                    .satisfies(distribution -> {
+                        assertThat(distribution.getCreatedAt()).isNull();
+                        assertThat(distribution.getModifiedAt()).isNull();
+                    });
+        }
+
+        @Test
+        void given_only_one_bound_of_the_typical_age_should_keep_it_and_leave_the_other_null() {
+            final var onlyMin = mapper.map(CkanPackage.builder().minTypicalAge(18).build());
+            final var onlyMax = mapper.map(CkanPackage.builder().maxTypicalAge(65).build());
+
+            assertThat(onlyMin.getMinTypicalAge()).isEqualTo(18);
+            assertThat(onlyMin.getMaxTypicalAge()).isNull();
+            assertThat(onlyMax.getMinTypicalAge()).isNull();
+            assertThat(onlyMax.getMaxTypicalAge()).isEqualTo(65);
+        }
+
+        @Test
         void given_ckanPackage_should_be_mapped_to_expected_values() {
             final var ckanPackage = buildCkanPackage();
 
@@ -114,7 +227,7 @@ class CkanDatasetsMapperTest {
                     .languages(getValueLabels("language", "en", 2))
                     .hasVersions(getValueLabels("version", "1"))
                     .creators(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .name("creatorName")
                                     .identifier(List.of("creatorIdentifier"))
                                     .email("email")
@@ -125,14 +238,14 @@ class CkanDatasetsMapperTest {
                                     .country(List.of(getValueLabel("Netherlands",
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of(
-                                            Agent.builder()
+                                            Agent.builder().publisherType(List.of())
                                                     .name("Parent Org 1")
                                                     .country(List.of())
                                                     .actedOnBehalfOf(List.of())
                                                     .build()
                                     ))
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .name("creatorName2")
                                     .identifier(List.of("creatorIdentifier2"))
                                     .email("email2")
@@ -146,7 +259,7 @@ class CkanDatasetsMapperTest {
                                     .build()
                     ))
                     .publishers(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .name("publisherName")
                                     .identifier(List.of("publisherIdentifier"))
                                     .email("email")
@@ -158,7 +271,7 @@ class CkanDatasetsMapperTest {
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of())
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .name("publisherName2")
                                     .identifier(List.of("publisherIdentifier2"))
                                     .email("email2")
@@ -277,7 +390,7 @@ class CkanDatasetsMapperTest {
                             getValueLabel("Code Label Two", "http://example.com/code2", 8)))
                     .codingSystem(List.of(
                             getValueLabel("Coding System", "http://example.com/codingSystem")))
-                    .hdab(List.of(Agent.builder()
+                    .hdab(List.of(Agent.builder().publisherType(List.of())
                             .name("EU Health Data Access Body")
                             .email("hdab@example.com")
                             .url("https://www.example.com/hdab")
@@ -420,8 +533,8 @@ class CkanDatasetsMapperTest {
                         .format(getCkanValueLabel("format", "pdf", 1))
                         .accessUrl("https://accessUrl.com")
                         .downloadUrl("https://downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .compressFormat(getCkanValueLabel("gzip", "gzip"))
                         .hashAlgorithm(getCkanValueLabel("SHA-256", "sha-256"))
                         .accessServices(List.of(buildCkanAccessService()))
@@ -441,8 +554,8 @@ class CkanDatasetsMapperTest {
                         .format(getCkanValueLabel("format", "json", 1))
                         .accessUrl("https://analytics-accessUrl.com")
                         .downloadUrl("https://analytics-downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .build(),
                 // Sample distribution resource
                 CkanResource.builder()
@@ -453,8 +566,8 @@ class CkanDatasetsMapperTest {
                         .format(getCkanValueLabel("format", "csv", 1))
                         .accessUrl("https://sample-accessUrl.com")
                         .downloadUrl("https://sample-downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .build()
         );
     }
@@ -816,7 +929,7 @@ class CkanDatasetsMapperTest {
                     .datasetType("type")
                     .isSeries(false)
                     .description("notes")
-                    .publishers(List.of(Agent.builder()
+                    .publishers(List.of(Agent.builder().publisherType(List.of())
                             .name("publisherName")
                             .email("email")
                             .url("url")
@@ -828,7 +941,7 @@ class CkanDatasetsMapperTest {
                                     "http://publications.europa.eu/resource/authority/country/NLD")))
                             .actedOnBehalfOf(List.of())
                             .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
                                     .name("publisherName2")
                                     .email("email2")
                                     .url("url2")
@@ -993,8 +1106,8 @@ class CkanDatasetsMapperTest {
                         .format(getCkanValueLabel("format", "pdf", 1))
                         .accessUrl("https://accessUrl.com")
                         .downloadUrl("https://downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .compressFormat(getCkanValueLabel("gzip", "gzip"))
                         .hashAlgorithm(getCkanValueLabel("SHA-256", "sha-256"))
                         .accessServices(List.of(accessService))

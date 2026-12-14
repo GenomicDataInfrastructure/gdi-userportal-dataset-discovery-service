@@ -65,39 +65,42 @@ class RetrieveDatasetTest extends BaseTest {
     }
 
     @Test
+    /*
+     * A real enhanced_package_show response of dev (HealthDCAT-AP R8 example, harvested with
+     * GDI_METADATA_PROFILES="gdi_current healthdcat_r8"): with gdi_current first, CKAN serves one
+     * value where R8 allows several, and the R8-only properties next to them.
+     */
     void retrieves_dataset_served_by_the_healthdcat_r8_profile() {
         given()
                 .when()
-                .get("/api/v1/datasets/r8-dataset-0001")
+                .get("/api/v1/datasets/cross-border-oncology-ehr-cohort-2024")
                 .then()
                 .statusCode(200)
-                .body("url", equalTo("https://example.org/a"))
-                .body("urls", contains("https://example.org/a", "https://example.org/b"))
-                .body("dcatType.label", equalTo("Type A"))
-                .body("dcatTypes.label", contains("Type A", "Type B"))
-                .body("alternativeTitle", contains("Alternative title"))
+                .body("title", equalTo("Cross-border oncology EHR cohort 2024"))
+                .body("url", equalTo(
+                        "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024"))
+                .body("urls", contains(
+                        "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024"))
+                .body("dcatType.label", equalTo("Statistical data"))
+                .body("dcatTypes.value", contains(
+                        "http://publications.europa.eu/resource/authority/dataset-type/STATISTICAL"))
+                .body("alternativeTitle", contains("EU Oncology Cohort 2024"))
                 .body("hasStructuredData", equalTo(true))
-                .body("publishers[0].email", equalTo("a@example.org"))
-                .body("publishers[0].emails", contains("a@example.org", "b@example.org"))
-                .body("publishers[0].url", equalTo("https://publisher.example.org/1"))
-                .body("publishers[0].urls", contains("https://publisher.example.org/1",
-                        "https://publisher.example.org/2"))
-                .body("publishers[0].telephone", contains("+31 20 1234567"))
-                .body("publishers[0].openingHours[0].description", equalTo("Weekdays"))
-                .body("custodian[0].name", equalTo("Custodian"))
-                .body("hdabCoordinator[0].urls", contains("https://example.org/coordinator"))
-                .body("variables[0].title", equalTo("Variable group"))
-                .body("variables[0].tables[0].columns[0].name", equalTo("age"))
-                .body("distributions[0].accessUrl", equalTo("https://example.org/access/1"))
-                .body("distributions[0].accessUrls", contains("https://example.org/access/1",
-                        "https://example.org/access/2"))
-                .body("distributions[0].rights", equalTo("Licence"))
-                .body("distributions[0].rightsStatements[0].value",
-                        equalTo("https://example.org/licence"))
-                .body("distributions[0].rightsStatements[0].label", equalTo("Licence"))
-                .body("distributions[0].checksum", equalTo("abc123"))
-                .body("distributions[0].checksumAlgorithm.label", equalTo("SHA-256"))
-                .body("distributions[0].hasPolicy", equalTo("https://example.org/policy"));
+                .body("relatedResource", contains(
+                        "https://health.example.org/publications/oncology-cohort-methodology"))
+                .body("publishers[0].name", equalTo("Belgian National Cancer Registry"))
+                .body("publishers[0].email", equalTo("publisher-contact@example.org"))
+                .body("publishers[0].emails", contains("publisher-contact@example.org"))
+                .body("publishers[0].url", equalTo(
+                        "https://healthdcat-ap.example.org/contacts/publisher"))
+                .body("custodian[0].name", equalTo("National Hospital Data Custodian Service"))
+                .body("hdabCoordinator[0].name", equalTo("European HDAB Coordination Office"))
+                .body("hdabCoordinator[0].urls", contains(
+                        "https://healthdcat-ap.example.org/contacts/hdab-coordinator"))
+                .body("variables[0].title", equalTo("Oncology EHR cohort variables dictionary"))
+                .body("variables[0].tables[0].columns[0].name", equalTo("encounterDate"))
+                .body("variables[0].tables[0].columns[0].datatype", equalTo("dateTime"))
+                .body("contacts[0].email", equalTo("oncology-dataset-support@example.org"));
     }
 
     @Test

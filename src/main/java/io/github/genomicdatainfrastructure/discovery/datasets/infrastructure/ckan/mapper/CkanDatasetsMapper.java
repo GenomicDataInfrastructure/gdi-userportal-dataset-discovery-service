@@ -21,8 +21,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 import static org.mapstruct.CollectionMappingStrategy.ADDER_PREFERRED;
@@ -31,8 +35,7 @@ import static org.mapstruct.NullValueCheckStrategy.ALWAYS;
 @Mapper(componentModel = "jakarta", nullValueCheckStrategy = ALWAYS, nullValueIterableMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, collectionMappingStrategy = ADDER_PREFERRED)
 public interface CkanDatasetsMapper {
 
-    DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(
-            "yyyy-MM-dd'T'HH:mm:ss.SSSSSS");
+    Logger LOGGER = Logger.getLogger(CkanDatasetsMapper.class.getName());
 
     @Mapping(target = "description", source = "notes")
     @Mapping(target = "themes", source = "theme")
@@ -46,7 +49,10 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "hasVersions", source = "hasVersion")
     @Mapping(target = "publishers", source = "publisher")
     @Mapping(target = "languages", source = "language")
-    @Mapping(target = "dcatType", source = "dcatType")
+    @Mapping(target = "url", source = "url", qualifiedByName = "firstText")
+    @Mapping(target = "urls", source = "url")
+    @Mapping(target = "dcatType", source = "dcatType", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "dcatTypes", source = "dcatType")
     @Mapping(target = "catalogue", ignore = true)
     @Mapping(target = "qualifiedAttribution", source = "qualifiedAttribution")
     @Mapping(target = "provenanceActivity", source = "wasGeneratedBy") // Discrepancy between CKAN field name and Discovery Service field name to not break existing mapping. CKAN field is "was_generated_by" and Discovery Service field is "provenanceActivity" for now.
@@ -81,6 +87,13 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "temporalResolution", source = "temporalResolution")
     @Mapping(target = "healthTheme", source = "healthTheme")
     @Mapping(target = "versionNotes", source = "versionNotes")
+    @Mapping(target = "alternativeTitle", source = "alternativeTitle")
+    @Mapping(target = "hasStructuredData", source = "hasStructuredData")
+    @Mapping(target = "relatedResource", source = "relatedResource")
+    @Mapping(target = "source", source = "source")
+    @Mapping(target = "custodian", source = "custodian")
+    @Mapping(target = "hdabCoordinator", source = "hdabCoordinator")
+    @Mapping(target = "variables", source = "variables")
     @Mapping(target = "version", source = "version")
     @Mapping(target = "ownerOrg", source = "ownerOrg")
     @Mapping(target = "isSeries", source = ".", qualifiedByName = "isDatasetSeries")
@@ -125,24 +138,28 @@ public interface CkanDatasetsMapper {
                 .build();
     }
 
-    @Mapping(target = "accessUrl", source = "accessUrl")
-    @Mapping(target = "downloadUrl", source = "downloadUrl")
+    @Mapping(target = "accessUrl", source = "accessUrl", qualifiedByName = "firstText")
+    @Mapping(target = "accessUrls", source = "accessUrl")
+    @Mapping(target = "downloadUrl", source = "downloadUrl", qualifiedByName = "firstText")
+    @Mapping(target = "downloadUrls", source = "downloadUrl")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "format", source = "format")
     @Mapping(target = "languages", source = "language")
     @Mapping(target = "retentionPeriod", source = "retentionPeriod")
     @Mapping(target = "accessService", source = "accessServices")
-    @Mapping(target = "createdAt", source = "issuedDate")
-    @Mapping(target = "modifiedAt", source = "modifiedDate")
+    @Mapping(target = "createdAt", source = "issued")
+    @Mapping(target = "modifiedAt", source = "modified")
     @Mapping(target = "title", source = "name")
     @Mapping(target = "license", source = "license")
     @Mapping(target = "mediaType", source = "mimetype")
     @Mapping(target = "compressionFormat", source = "compressFormat")
     @Mapping(target = "packagingFormat", source = "packageFormat")
     @Mapping(target = "byteSize", source = "size")
-    @Mapping(target = "checksum", source = "hash")
-    @Mapping(target = "checksumAlgorithm", source = "hashAlgorithm")
-    @Mapping(target = "rights", source = "rights")
+    @Mapping(target = "checksum", source = ".", qualifiedByName = "checksumValue")
+    @Mapping(target = "checksumAlgorithm", source = ".", qualifiedByName = "checksumAlgorithm")
+    @Mapping(target = "hasPolicy", source = "hasPolicy")
+    @Mapping(target = "rights", source = "rights", qualifiedByName = "firstRightsLabel")
+    @Mapping(target = "rightsStatements", source = "rights")
     @Mapping(target = "availability", source = "availability")
     @Mapping(target = "status", source = "status")
     @Mapping(target = "temporalResolution", source = "temporalResolution")
@@ -162,6 +179,7 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "creator", source = "creator")
     @Mapping(target = "rights", source = "rights")
     @Mapping(target = "description", source = "description")
+    @Mapping(target = "documentation", source = "documentation")
     @Mapping(target = "endpointDescription", source = "endpointDescription")
     @Mapping(target = "endpointUrl", source = "endpointUrl")
     @Mapping(target = "format", source = "format")
@@ -210,9 +228,10 @@ public interface CkanDatasetsMapper {
         }
 
         if (ckanPackage.getDcatType() != null) {
-            var dcatDatasetType = Stream.of(
-                    ckanPackage.getDcatType().getDisplayName(),
-                    ckanPackage.getDcatType().getName())
+            // The search result shows one type: the first usable one of the list.
+            var dcatDatasetType = ckanPackage.getDcatType().stream()
+                    .filter(Objects::nonNull)
+                    .flatMap(type -> Stream.of(type.getDisplayName(), type.getName()))
                     .map(StringUtils::trimToNull)
                     .filter(Objects::nonNull)
                     .findFirst()
@@ -298,16 +317,195 @@ public interface CkanDatasetsMapper {
     ContactPoint map(CkanContactPoint ckanContactPoint);
 
     @Mapping(target = "name", source = "name")
-    @Mapping(target = "email", source = "email")
-    @Mapping(target = "url", source = "url")
+    @Mapping(target = "email", source = "email", qualifiedByName = "firstText")
+    @Mapping(target = "emails", source = "email")
+    @Mapping(target = "url", source = "url", qualifiedByName = "firstText")
+    @Mapping(target = "urls", source = "url")
     @Mapping(target = "homepage", source = "homepage")
     @Mapping(target = "type", source = "type")
+    @Mapping(target = "publisherNote", source = "publisherNote")
+    @Mapping(target = "publisherType", source = "publisherType")
     @Mapping(target = "identifier", source = "identifier")
     @Mapping(target = "country", source = "country")
     @Mapping(target = "actedOnBehalfOf", source = "actedOnBehalfOf")
+    @Mapping(target = "uri", source = "uri")
+    @Mapping(target = "telephone", source = "telephone")
+    @Mapping(target = "openingHours", source = "openingHours")
+    @Mapping(target = "specialOpeningHours", source = "specialOpeningHours")
     @Mapping(target = "spatial", ignore = true)
     Agent map(CkanAgent ckanAgent);
 
+    @Mapping(target = "relation", source = "relation", qualifiedByName = "firstText")
+    @Mapping(target = "relations", source = "relation")
+    @Mapping(target = "role", source = "role", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "roles", source = "role")
+    RetrievedDatasetQualifiedRelationInner map(CkanPackageQualifiedRelationInner relation);
+
+    @Mapping(target = "role", source = "role", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "roles", source = "role")
+    @Mapping(target = "agent", source = "agent")
+    QualifiedAttribution map(CkanPackageQualifiedAttributionInner attribution);
+
+    /*
+     * The deprecated single-value fields of the API hold the first entry of their list field, so
+     * that clients written for one value keep working. Nothing is lost: the list field holds every
+     * entry. A profile that serves one value (gdi_current) gives the same output as before lists.
+     */
+    @Named("firstText")
+    default String firstText(List<String> values) {
+        if (values == null) {
+            return null;
+        }
+
+        return values.stream().filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    @Named("firstValueLabel")
+    default ValueLabel firstValueLabel(List<CkanValueLabel> values) {
+        if (values == null) {
+            return null;
+        }
+
+        return values.stream().map(this::map).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The label of the first rights statement: its text, or its IRI when it has no text. */
+    @Named("firstRightsLabel")
+    default String firstRightsLabel(List<CkanRight> rights) {
+        return mapRights(rights).stream().findFirst().map(ValueLabel::getLabel).orElse(null);
+    }
+
+    @Mapping(target = "title", source = ".", qualifiedByName = "variableGroupTitle")
+    VariableGroup map(CkanVariableGroup group);
+
+    @Mapping(target = "title", source = ".", qualifiedByName = "variableTableTitle")
+    VariableTable map(CkanVariableTable table);
+
+    @Mapping(target = "title", source = ".", qualifiedByName = "variableColumnTitle")
+    @Mapping(target = "description", source = ".", qualifiedByName = "variableColumnDescription")
+    VariableColumn map(CkanVariableColumn column);
+
+    /*
+     * A variable title is the text in the language of the request that CKAN resolved, or, when a
+     * title was typed without a language, title_translated, a text per language.
+     */
+    @Named("variableGroupTitle")
+    default String variableGroupTitle(CkanVariableGroup group) {
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(group.getTitle(), translatedText(
+                group.getTitleTranslated())));
+    }
+
+    @Named("variableTableTitle")
+    default String variableTableTitle(CkanVariableTable table) {
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(table.getTitle(), translatedText(
+                table.getTitleTranslated())));
+    }
+
+    @Named("variableColumnTitle")
+    default String variableColumnTitle(CkanVariableColumn column) {
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getTitle(), translatedText(
+                column.getTitleTranslated())));
+    }
+
+    @Named("variableColumnDescription")
+    default String variableColumnDescription(CkanVariableColumn column) {
+        return StringUtils.trimToNull(StringUtils.firstNonBlank(column.getDescription(),
+                translatedText(column.getDescriptionTranslated())));
+    }
+
+    /** The English text of a text per language, or the first text that has a value. */
+    private static String translatedText(Map<String, String> texts) {
+        if (texts == null) {
+            return null;
+        }
+
+        return StringUtils.firstNonBlank(
+                texts.get("en"),
+                texts.values().stream().filter(StringUtils::isNotBlank).findFirst().orElse(null));
+    }
+
+    /**
+     * A rights statement as a value and label. The value is the IRI of the statement, or its text
+     * when it has no IRI, as for any other plain text served where a value and label are expected.
+     * The label is the text, or the IRI when the statement has no text.
+     */
+    default ValueLabel map(CkanRight right) {
+        var value = StringUtils.firstNonBlank(right.getUri(), right.getLabel());
+        if (value == null) {
+            return null;
+        }
+
+        return ValueLabel.builder()
+                .value(value)
+                .label(StringUtils.firstNonBlank(right.getLabel(), right.getUri()))
+                .build();
+    }
+
+    /**
+     * Rights statements of a distribution. gdi_current has one text and R8 a list of statements;
+     * both arrive as a list, and a statement without an IRI and a label is left out.
+     */
+    default List<ValueLabel> mapRights(List<CkanRight> rights) {
+        if (rights == null) {
+            return Collections.emptyList();
+        }
+
+        return rights.stream()
+                .filter(Objects::nonNull)
+                .map(this::map)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    /**
+     * The checksum is the plain {@code hash} of gdi_current, or the value of the first R8 checksum
+     * entity that has one.
+     */
+    @Named("checksumValue")
+    default String checksumValue(CkanResource resource) {
+        return StringUtils.firstNonBlank(
+                resource.getHash(),
+                checksums(resource)
+                        .map(CkanChecksum::getChecksumValue)
+                        .filter(StringUtils::isNotBlank)
+                        .findFirst()
+                        .orElse(null));
+    }
+
+    /**
+     * The algorithm is the plain {@code hash_algorithm} of gdi_current when that maps to a value
+     * (an empty value and label is no algorithm), or the algorithm of the first R8 checksum entity
+     * that has one. Value and algorithm are each taken from the first entity that has them.
+     */
+    @Named("checksumAlgorithm")
+    default ValueLabel checksumAlgorithm(CkanResource resource) {
+        var algorithm = map(resource.getHashAlgorithm());
+        if (algorithm != null) {
+            return algorithm;
+        }
+
+        return checksums(resource)
+                .map(CkanChecksum::getAlgorithm)
+                .map(this::map)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static Stream<CkanChecksum> checksums(CkanResource resource) {
+        if (resource.getChecksum() == null) {
+            return Stream.empty();
+        }
+
+        return resource.getChecksum().stream().filter(Objects::nonNull);
+    }
+
+    /**
+     * CKAN serves a date as an offset timestamp, as a local timestamp (with or without fractions of
+     * a second, read as UTC) or as a plain date (midnight UTC). A value that is none of these maps
+     * to
+     * null and is logged: one malformed date must not make the whole dataset unreadable.
+     */
     default OffsetDateTime map(String date) {
         if (StringUtils.isBlank(date)) {
             return null;
@@ -320,9 +518,17 @@ public interface CkanDatasetsMapper {
             if (dateToParse.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$")) {
                 dateToParse += "T00:00:00.000000";
             }
-            return LocalDateTime.parse(dateToParse, DATE_FORMATTER)
-                    .truncatedTo(ChronoUnit.SECONDS)
-                    .atOffset(ZoneOffset.UTC);
+            try {
+                return LocalDateTime.parse(dateToParse, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                        .truncatedTo(ChronoUnit.SECONDS)
+                        .atOffset(ZoneOffset.UTC);
+            } catch (DateTimeParseException ignored) {
+                // The date comes from CKAN metadata: control characters are removed so that it
+                // cannot forge log lines.
+                LOGGER.log(Level.WARNING, "Ignoring a date that cannot be read: {0}",
+                        date.replaceAll("\\p{Cntrl}", "?"));
+                return null;
+            }
         }
     }
 

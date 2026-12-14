@@ -1,0 +1,866 @@
+{
+    "request": {
+        "method": "GET",
+        "url": "/api/3/action/enhanced_package_show?id=cross-border-oncology-ehr-cohort-2024"
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "help": "https://catalogue.portal.dev.gdi.lu/api/3/action/help_show?name=enhanced_package_show",
+            "success": true,
+            "result": {
+                "access_rights": {
+                    "name": "http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC",
+                    "display_name": "Non-Public",
+                    "count": null
+                },
+                "alternate_identifier": [
+                    "https://healthdcat-ap.example.org/release-7/example/dataset-identifier",
+                    "https://healthdcat-ap.example.org/release-7/example/dataset-other-identifier"
+                ],
+                "alternative_title": [
+                    "EU Oncology Cohort 2024"
+                ],
+                "analytics": [
+                    "https://healthdcat-ap.example.org/release-7/example/distribution-analytics-report"
+                ],
+                "applicable_legislation": [
+                    {
+                        "name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                        "display_name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                        "count": null
+                    }
+                ],
+                "author": null,
+                "author_email": null,
+                "code_values": [
+                    {
+                        "name": "U07.1",
+                        "display_name": "U07.1",
+                        "count": null
+                    }
+                ],
+                "coding_system": [
+                    {
+                        "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/SNOMED-CT",
+                        "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/SNOMED-CT",
+                        "count": null
+                    }
+                ],
+                "conforms_to": [
+                    {
+                        "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/DICOM",
+                        "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/DICOM",
+                        "count": null
+                    },
+                    {
+                        "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR",
+                        "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR",
+                        "count": null
+                    }
+                ],
+                "creator_user_id": "0660a236-f955-4585-bfa0-246613dee69e",
+                "dcat_type": {
+                    "name": "http://publications.europa.eu/resource/authority/dataset-type/STATISTICAL",
+                    "display_name": "Statistical data",
+                    "count": null
+                },
+                "distribution": [
+                    "https://healthdcat-ap.example.org/release-7/example/distribution-main-csv",
+                    "https://healthdcat-ap.example.org/release-7/example/distribution-fhir-package"
+                ],
+                "documentation": [
+                    "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024/metadata"
+                ],
+                "frequency": {
+                    "name": "http://publications.europa.eu/resource/authority/frequency/ANNUAL",
+                    "display_name": "Annual",
+                    "count": null
+                },
+                "has_structured_data": true,
+                "health_category": [
+                    {
+                        "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+                        "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+                        "count": null
+                    }
+                ],
+                "health_theme": [
+                    {
+                        "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/HEALTH_SYSTEMS",
+                        "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/HEALTH_SYSTEMS",
+                        "count": null
+                    }
+                ],
+                "id": "ea89e85d-b7bc-4318-8078-7a716c2149cf",
+                "identifier": "EU-HDCA-R7-ONCOLOGY-EHRS-2024",
+                "is_referenced_by": [
+                    "https://doi.org/10.1000/example-oncology-cohort"
+                ],
+                "isopen": false,
+                "issued": "2024-01-15T00:00:00+00:00",
+                "language": [
+                    {
+                        "name": "http://publications.europa.eu/resource/authority/language/ENG",
+                        "display_name": "English",
+                        "count": null
+                    }
+                ],
+                "legal_basis": [
+                    {
+                        "name": "https://healthdcat-ap.example.org/release-7/example/legal-basis-ehds",
+                        "display_name": "https://healthdcat-ap.example.org/release-7/example/legal-basis-ehds",
+                        "count": null
+                    }
+                ],
+                "license_id": "",
+                "license_title": "",
+                "maintainer": null,
+                "maintainer_email": null,
+                "max_typical_age": "99",
+                "metadata_created": "2026-12-14T09:53:31.192421",
+                "metadata_modified": "2026-12-14T09:53:31.192428",
+                "min_typical_age": "18",
+                "modified": "2026-03-30T00:00:00+00:00",
+                "name": "cross-border-oncology-ehr-cohort-2024",
+                "notes": "Comprehensive release-7 example dataset describing a non-public oncology cohort assembled from electronic health records, registries, and secure analytics outputs for secondary use.",
+                "notes_translated": {
+                    "en": "Comprehensive release-7 example dataset describing a non-public oncology cohort assembled from electronic health records, registries, and secure analytics outputs for secondary use."
+                },
+                "num_resources": 4,
+                "num_tags": 4,
+                "number_of_records": "1850000",
+                "number_of_unique_individuals": "412000",
+                "organization": {
+                    "id": "74a4e989-b20f-4104-9b31-c3b01c7d2484",
+                    "name": "luxembourg",
+                    "title": "Luxembourg",
+                    "type": "organization",
+                    "description": "",
+                    "image_url": "",
+                    "created": "2024-11-04T06:58:11.962934",
+                    "is_organization": true,
+                    "approval_status": "approved",
+                    "state": "active"
+                },
+                "owner_org": "74a4e989-b20f-4104-9b31-c3b01c7d2484",
+                "personal_data": [
+                    {
+                        "name": "https://w3id.org/dpv/dpv-pd#Age",
+                        "display_name": "https://w3id.org/dpv/dpv-pd#Age",
+                        "count": null
+                    },
+                    {
+                        "name": "https://w3id.org/dpv/dpv-pd#Gender",
+                        "display_name": "https://w3id.org/dpv/dpv-pd#Gender",
+                        "count": null
+                    }
+                ],
+                "population_coverage": "Adults treated for oncology-related conditions in tertiary hospitals and linked reimbursement systems in Belgium from 2020 onwards.",
+                "private": false,
+                "provenance": "The dataset is derived from linked hospital EHR systems, oncology registries, laboratory systems and reimbursement records using a pseudonymised patient linkage workflow operated under national secondary-use governance.",
+                "purpose": [
+                    {
+                        "name": "https://healthdcat-ap.example.org/release-7/example/purpose-population-health-research",
+                        "display_name": "https://healthdcat-ap.example.org/release-7/example/purpose-population-health-research",
+                        "count": null
+                    }
+                ],
+                "related_resource": [
+                    "https://health.example.org/publications/oncology-cohort-methodology"
+                ],
+                "sample": [
+                    "https://healthdcat-ap.example.org/release-7/example/distribution-sample-csv"
+                ],
+                "spatial_resolution_in_meters": "1000.0",
+                "state": "active",
+                "tags_translated": {
+                    "en": [
+                        "oncology",
+                        "electronic health records",
+                        "hospital registry",
+                        "secondary use"
+                    ]
+                },
+                "temporal_resolution": "P1M",
+                "theme": [
+                    {
+                        "name": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+                        "display_name": "Health",
+                        "count": null
+                    }
+                ],
+                "title": "Cross-border oncology EHR cohort 2024",
+                "title_translated": {
+                    "en": "Cross-border oncology EHR cohort 2024"
+                },
+                "type": {
+                    "name": "dataset",
+                    "display_name": "dataset",
+                    "count": null
+                },
+                "uri": "https://healthdcat-ap.example.org/release-7/example/dataset-oncology-ehrs-2024",
+                "url": "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024",
+                "version": "7.0.0-example",
+                "version_notes": "This example intentionally combines a rich DCAT-AP dataset description with HealthDCAT-specific fields, analytics output and CSVW variables.",
+                "contact": [
+                    {
+                        "email": "oncology-dataset-support@example.org",
+                        "identifier": "",
+                        "name": "",
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/dataset-contact-point",
+                        "url": [
+                            "https://healthdcat-ap.example.org/support/oncology-ehrs-2024"
+                        ],
+                        "name_translated": null
+                    }
+                ],
+                "creator": [
+                    {
+                        "country": [],
+                        "email": "",
+                        "identifier": [],
+                        "name": "European Oncology Data Integration Network",
+                        "name_translated": {
+                            "en": "European Oncology Data Integration Network"
+                        },
+                        "publisher_note": "",
+                        "type": {
+                            "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org",
+                            "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/creator-agent",
+                        "url": "",
+                        "publisher_type": []
+                    }
+                ],
+                "custodian": [
+                    {
+                        "email": [
+                            "custodian-contact@example.org"
+                        ],
+                        "name": "National Hospital Data Custodian Service",
+                        "name_translated": {
+                            "en": "National Hospital Data Custodian Service"
+                        },
+                        "telephone": [
+                            "+32 2 555 0103"
+                        ],
+                        "type": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org",
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/custodian-agent",
+                        "url": [
+                            "https://healthdcat-ap.example.org/contacts/custodian"
+                        ],
+                        "opening_hours": [
+                            {
+                                "description_translated": {
+                                    "en": "Every working day from 09:00 to 17:30 CET."
+                                },
+                                "frequency": [
+                                    "http://publications.europa.eu/resource/authority/frequency/DAILY"
+                                ],
+                                "description": "Every working day from 09:00 to 17:30 CET."
+                            }
+                        ],
+                        "special_opening_hours": [
+                            {
+                                "description_translated": {
+                                    "en": "Reduced support during end-of-year maintenance windows."
+                                },
+                                "frequency": [
+                                    "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+                                ],
+                                "description": "Reduced support during end-of-year maintenance windows."
+                            }
+                        ],
+                        "identifier": []
+                    }
+                ],
+                "extras": [
+                    {
+                        "key": "guid",
+                        "value": "https://healthdcat-ap.example.org/release-7/example/dataset-oncology-ehrs-2024"
+                    },
+                    {
+                        "key": "homepage",
+                        "value": "https://catalogue.portal.dev.gdi.lu"
+                    },
+                    {
+                        "key": "metadata_profile",
+                        "value": "healthdcat_r8"
+                    },
+                    {
+                        "key": "harvest_object_id",
+                        "value": "b34394f7-475b-4ad0-a0db-87b6eb91a8be"
+                    },
+                    {
+                        "key": "harvest_source_id",
+                        "value": "9218f58c-9b38-4238-a2bc-11fbf3fc1a3e"
+                    },
+                    {
+                        "key": "harvest_source_title",
+                        "value": "healthdcat-r8-example"
+                    }
+                ],
+                "hdab": [
+                    {
+                        "country": [],
+                        "email": "hdab-contact@example.org",
+                        "identifier": [],
+                        "name": "Belgian Health Data Access Body",
+                        "name_translated": {
+                            "en": "Belgian Health Data Access Body"
+                        },
+                        "type": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org",
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/hdab-agent",
+                        "url": "https://healthdcat-ap.example.org/contacts/hdab"
+                    }
+                ],
+                "hdab_coordinator": [
+                    {
+                        "email": [
+                            "hdab-coordinator-contact@example.org"
+                        ],
+                        "name": "European HDAB Coordination Office",
+                        "name_translated": {
+                            "en": "European HDAB Coordination Office"
+                        },
+                        "telephone": [
+                            "+32 2 555 0104"
+                        ],
+                        "type": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org",
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/hdab-coordinator-agent",
+                        "url": [
+                            "https://healthdcat-ap.example.org/contacts/hdab-coordinator"
+                        ],
+                        "opening_hours": [
+                            {
+                                "description_translated": {
+                                    "en": "Every working day from 09:00 to 17:00 CET."
+                                },
+                                "frequency": [
+                                    "http://publications.europa.eu/resource/authority/frequency/DAILY"
+                                ],
+                                "description": "Every working day from 09:00 to 17:00 CET."
+                            }
+                        ],
+                        "special_opening_hours": [
+                            {
+                                "description_translated": {
+                                    "en": "Closed during weekends and EU institutional holidays."
+                                },
+                                "frequency": [
+                                    "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+                                ],
+                                "description": "Closed during weekends and EU institutional holidays."
+                            }
+                        ],
+                        "identifier": []
+                    }
+                ],
+                "publisher": [
+                    {
+                        "country": [],
+                        "email": "publisher-contact@example.org",
+                        "identifier": [],
+                        "name": "Belgian National Cancer Registry",
+                        "name_translated": {
+                            "en": "Belgian National Cancer Registry"
+                        },
+                        "publisher_note": "Publisher note: metadata is maintained by the registry metadata office and reviewed quarterly.",
+                        "type": {
+                            "name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/public-health-registry",
+                            "display_name": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/public-health-registry",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/publisher-agent",
+                        "url": "https://healthdcat-ap.example.org/contacts/publisher",
+                        "publisher_type": []
+                    }
+                ],
+                "quality_annotation": [
+                    {
+                        "body": {
+                            "name": "https://quality.example.org/certificates/oncology-ehrs-2024",
+                            "display_name": "https://quality.example.org/certificates/oncology-ehrs-2024",
+                            "count": null
+                        },
+                        "motivated_by": "http://www.w3.org/ns/dqv#qualityAssessment",
+                        "target": "https://healthdcat-ap.example.org/release-7/example/dataset-oncology-ehrs-2024"
+                    }
+                ],
+                "resources": [
+                    {
+                        "access_url": "https://secure-access.example.org/requests/oncology-ehrs-2024/csv",
+                        "applicable_legislation": [
+                            {
+                                "name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "display_name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "count": null
+                            }
+                        ],
+                        "availability": "http://publications.europa.eu/resource/authority/planned-availability/STABLE",
+                        "cache_last_updated": null,
+                        "cache_url": null,
+                        "compress_format": {
+                            "name": "http://www.iana.org/assignments/media-types/application/gzip",
+                            "display_name": "http://www.iana.org/assignments/media-types/application/gzip",
+                            "count": null
+                        },
+                        "created": "2026-12-14T09:53:31.209330",
+                        "description": "Primary tabular extract made available within a secure research environment.",
+                        "description_translated": {
+                            "en": "Primary tabular extract made available within a secure research environment."
+                        },
+                        "distribution_ref": "https://healthdcat-ap.example.org/release-7/example/distribution-main-csv",
+                        "download_url": "https://secure-access.example.org/downloads/oncology-ehrs-2024.csv.gz",
+                        "format": {
+                            "name": "http://publications.europa.eu/resource/authority/file-type/CSV",
+                            "display_name": "CSV",
+                            "count": null
+                        },
+                        "hash": "",
+                        "id": "865169a2-36a8-4285-812d-aad0e45ba0c4",
+                        "language": [
+                            {
+                                "name": "http://publications.europa.eu/resource/authority/language/ENG",
+                                "display_name": "English",
+                                "count": null
+                            }
+                        ],
+                        "last_modified": null,
+                        "license": {
+                            "name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "display_name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "count": null
+                        },
+                        "metadata_modified": "2026-12-14T09:53:31.184218",
+                        "mimetype": {
+                            "name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "display_name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "count": null
+                        },
+                        "mimetype_inner": null,
+                        "name": "Secure CSV extract",
+                        "name_translated": {
+                            "en": "Secure CSV extract"
+                        },
+                        "package_format": {
+                            "name": "http://www.iana.org/assignments/media-types/application/zip",
+                            "display_name": "http://www.iana.org/assignments/media-types/application/zip",
+                            "count": null
+                        },
+                        "package_id": "ea89e85d-b7bc-4318-8078-7a716c2149cf",
+                        "position": 0,
+                        "resource_type": null,
+                        "rights": "Access is limited to approved researchers after HDAB review and secure processing environment onboarding.",
+                        "size": 245000000,
+                        "state": "active",
+                        "status": {
+                            "name": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+                            "display_name": "Completed",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/distribution-main-csv",
+                        "url": "https://secure-access.example.org/downloads/oncology-ehrs-2024.csv.gz",
+                        "url_type": null,
+                        "access_services": [],
+                        "conforms_to": [],
+                        "hash_algorithm": null,
+                        "checksum": [],
+                        "documentation": [],
+                        "has_policy": null,
+                        "modified": null,
+                        "issued": null,
+                        "retention_period": [],
+                        "spatial_resolution_in_meters": null,
+                        "temporal_resolution": null
+                    },
+                    {
+                        "access_url": "https://secure-access.example.org/requests/oncology-ehrs-2024/fhir-package",
+                        "applicable_legislation": [
+                            {
+                                "name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "display_name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "count": null
+                            }
+                        ],
+                        "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+                        "cache_last_updated": null,
+                        "cache_url": null,
+                        "compress_format": {
+                            "name": "http://www.iana.org/assignments/media-types/application/gzip",
+                            "display_name": "http://www.iana.org/assignments/media-types/application/gzip",
+                            "count": null
+                        },
+                        "created": "2026-12-14T09:53:31.209334",
+                        "description": "Alternative exchange package containing mapped resources for interoperability testing and harmonisation audits.",
+                        "description_translated": {
+                            "en": "Alternative exchange package containing mapped resources for interoperability testing and harmonisation audits."
+                        },
+                        "distribution_ref": "https://healthdcat-ap.example.org/release-7/example/distribution-fhir-package",
+                        "download_url": "https://secure-access.example.org/downloads/oncology-ehrs-2024-fhir.zip",
+                        "format": {
+                            "name": "http://publications.europa.eu/resource/authority/file-type/JSON",
+                            "display_name": "JSON",
+                            "count": null
+                        },
+                        "hash": "",
+                        "id": "d93603a6-dc3e-43c1-8138-425fa33053c7",
+                        "language": [
+                            {
+                                "name": "http://publications.europa.eu/resource/authority/language/ENG",
+                                "display_name": "English",
+                                "count": null
+                            }
+                        ],
+                        "last_modified": null,
+                        "license": {
+                            "name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "display_name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "count": null
+                        },
+                        "metadata_modified": "2026-12-14T09:53:31.184331",
+                        "mimetype": {
+                            "name": "http://www.iana.org/assignments/media-types/application/json",
+                            "display_name": "http://www.iana.org/assignments/media-types/application/json",
+                            "count": null
+                        },
+                        "mimetype_inner": null,
+                        "name": "FHIR-aligned package",
+                        "name_translated": {
+                            "en": "FHIR-aligned package"
+                        },
+                        "package_format": {
+                            "name": "http://www.iana.org/assignments/media-types/application/zip",
+                            "display_name": "http://www.iana.org/assignments/media-types/application/zip",
+                            "count": null
+                        },
+                        "package_id": "ea89e85d-b7bc-4318-8078-7a716c2149cf",
+                        "position": 1,
+                        "resource_type": null,
+                        "rights": "Access is limited to approved researchers after HDAB review and secure processing environment onboarding.",
+                        "size": 92000000,
+                        "state": "active",
+                        "status": {
+                            "name": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+                            "display_name": "Completed",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/distribution-fhir-package",
+                        "url": "https://secure-access.example.org/downloads/oncology-ehrs-2024-fhir.zip",
+                        "url_type": null,
+                        "access_services": [],
+                        "conforms_to": [],
+                        "hash_algorithm": null,
+                        "checksum": [],
+                        "documentation": [],
+                        "has_policy": null,
+                        "modified": null,
+                        "issued": null,
+                        "retention_period": [],
+                        "spatial_resolution_in_meters": null,
+                        "temporal_resolution": null
+                    },
+                    {
+                        "access_url": "https://healthdcat-ap.example.org/samples/oncology-ehrs-2024",
+                        "applicable_legislation": [
+                            {
+                                "name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "display_name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "count": null
+                            }
+                        ],
+                        "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+                        "cache_last_updated": null,
+                        "cache_url": null,
+                        "created": "2026-12-14T09:53:31.209335",
+                        "description": "A small synthetic sample used for documentation, onboarding and schema illustration.",
+                        "description_translated": {
+                            "en": "A small synthetic sample used for documentation, onboarding and schema illustration."
+                        },
+                        "distribution_ref": "https://healthdcat-ap.example.org/release-7/example/distribution-sample-csv",
+                        "download_url": "https://healthdcat-ap.example.org/samples/oncology-ehrs-2024-sample.csv",
+                        "format": {
+                            "name": "http://publications.europa.eu/resource/authority/file-type/CSV",
+                            "display_name": "CSV",
+                            "count": null
+                        },
+                        "hash": "",
+                        "id": "1c08e0bf-eb83-49a7-9ce0-3890890c8957",
+                        "last_modified": null,
+                        "license": {
+                            "name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "display_name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "count": null
+                        },
+                        "metadata_modified": "2026-12-14T09:53:31.184414",
+                        "mimetype": {
+                            "name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "display_name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "count": null
+                        },
+                        "mimetype_inner": null,
+                        "name": "Synthetic sample distribution",
+                        "name_translated": {
+                            "en": "Synthetic sample distribution"
+                        },
+                        "package_id": "ea89e85d-b7bc-4318-8078-7a716c2149cf",
+                        "position": 2,
+                        "resource_type": null,
+                        "rights": "The sample distribution is a synthetic illustrative extract made available only inside documentation and training environments.",
+                        "state": "active",
+                        "status": {
+                            "name": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+                            "display_name": "Completed",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/distribution-sample-csv",
+                        "url": "https://healthdcat-ap.example.org/samples/oncology-ehrs-2024-sample.csv",
+                        "url_type": null,
+                        "access_services": [],
+                        "compress_format": null,
+                        "conforms_to": [],
+                        "hash_algorithm": null,
+                        "language": [],
+                        "package_format": null,
+                        "checksum": [],
+                        "documentation": [],
+                        "has_policy": null,
+                        "modified": null,
+                        "issued": null,
+                        "retention_period": [],
+                        "size": null,
+                        "spatial_resolution_in_meters": null,
+                        "temporal_resolution": null
+                    },
+                    {
+                        "access_url": "https://healthdcat-ap.example.org/analytics/oncology-ehrs-2024",
+                        "applicable_legislation": [
+                            {
+                                "name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "display_name": "http://data.europa.eu/eli/reg/2022/868/oj",
+                                "count": null
+                            }
+                        ],
+                        "availability": "http://publications.europa.eu/resource/authority/planned-availability/STABLE",
+                        "cache_last_updated": null,
+                        "cache_url": null,
+                        "created": "2026-12-14T09:53:31.209336",
+                        "description": "Analytical distribution containing aggregate indicators on cancer incidence, treatment episodes and follow-up outcomes.",
+                        "description_translated": {
+                            "en": "Analytical distribution containing aggregate indicators on cancer incidence, treatment episodes and follow-up outcomes."
+                        },
+                        "distribution_ref": "https://healthdcat-ap.example.org/release-7/example/distribution-analytics-report",
+                        "download_url": "https://healthdcat-ap.example.org/analytics/oncology-ehrs-2024-report.csv",
+                        "format": {
+                            "name": "http://publications.europa.eu/resource/authority/file-type/CSV",
+                            "display_name": "CSV",
+                            "count": null
+                        },
+                        "hash": "",
+                        "id": "19e22c67-74bd-4ae2-9b86-e15200fff94c",
+                        "last_modified": null,
+                        "license": {
+                            "name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "display_name": "https://healthdcat-ap.example.org/release-7/example/dataset-license",
+                            "count": null
+                        },
+                        "metadata_modified": "2026-12-14T09:53:31.184492",
+                        "mimetype": {
+                            "name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "display_name": "http://www.iana.org/assignments/media-types/text/csv",
+                            "count": null
+                        },
+                        "mimetype_inner": null,
+                        "name": "Aggregate analytics report",
+                        "name_translated": {
+                            "en": "Aggregate analytics report"
+                        },
+                        "package_id": "ea89e85d-b7bc-4318-8078-7a716c2149cf",
+                        "position": 3,
+                        "resource_type": null,
+                        "rights": "The analytics distribution contains aggregate indicators and methodological notes generated from the source dataset.",
+                        "state": "active",
+                        "status": {
+                            "name": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+                            "display_name": "Completed",
+                            "count": null
+                        },
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/distribution-analytics-report",
+                        "url": "https://healthdcat-ap.example.org/analytics/oncology-ehrs-2024-report.csv",
+                        "url_type": null,
+                        "access_services": [],
+                        "compress_format": null,
+                        "conforms_to": [],
+                        "hash_algorithm": null,
+                        "language": [],
+                        "package_format": null,
+                        "checksum": [],
+                        "documentation": [],
+                        "has_policy": null,
+                        "modified": null,
+                        "issued": null,
+                        "retention_period": [],
+                        "size": null,
+                        "spatial_resolution_in_meters": null,
+                        "temporal_resolution": null
+                    }
+                ],
+                "retention_period": [
+                    {
+                        "end": "2035-12-31T00:00:00+00:00",
+                        "start": "2020-01-01T00:00:00+00:00"
+                    }
+                ],
+                "spatial_coverage": [
+                    {
+                        "uri": {
+                            "name": "http://publications.europa.eu/resource/authority/country/BEL",
+                            "display_name": "Belgium",
+                            "count": null
+                        },
+                        "text": null,
+                        "geom": null,
+                        "bbox": null,
+                        "centroid": null
+                    }
+                ],
+                "tags": [
+                    "oncology",
+                    "electronic health records",
+                    "hospital registry",
+                    "secondary use"
+                ],
+                "temporal_coverage": [
+                    {
+                        "end": "2024-12-31T00:00:00+00:00",
+                        "start": "2020-01-01T00:00:00+00:00"
+                    }
+                ],
+                "variables": [
+                    {
+                        "title_translated": {
+                            "en": "Oncology EHR cohort variables dictionary"
+                        },
+                        "tables": [
+                            {
+                                "keyword": [
+                                    "csvw",
+                                    "oncology",
+                                    "variables"
+                                ],
+                                "title_translated": {
+                                    "en": "Variable inventory for the oncology EHR cohort"
+                                },
+                                "url": "https://healthdcat-ap.example.org/variables/oncology-ehrs-2024.csv",
+                                "columns": [
+                                    {
+                                        "datatype": "dateTime",
+                                        "description_translated": {
+                                            "en": "Date and time of the oncology-related encounter."
+                                        },
+                                        "name": "encounterDate",
+                                        "property_url": "http://purl.org/dc/terms/date",
+                                        "title_translated": {
+                                            "en": "Encounter date"
+                                        },
+                                        "description": "Date and time of the oncology-related encounter.",
+                                        "title": "Encounter date"
+                                    },
+                                    {
+                                        "datatype": "string",
+                                        "description_translated": {
+                                            "en": "Pseudonymised patient identifier used to link longitudinal care episodes."
+                                        },
+                                        "name": "patientId",
+                                        "property_url": "http://purl.org/dc/terms/identifier",
+                                        "title_translated": {
+                                            "en": "Patient identifier"
+                                        },
+                                        "description": "Pseudonymised patient identifier used to link longitudinal care episodes.",
+                                        "title": "Patient identifier"
+                                    },
+                                    {
+                                        "datatype": "string",
+                                        "description_translated": {
+                                            "en": "Primary diagnosis coded with ICD-10 and mapped to SNOMED CT where available."
+                                        },
+                                        "name": "primaryDiagnosisCode",
+                                        "property_url": "https://icd.who.int/browse10/2019/en",
+                                        "title_translated": {
+                                            "en": "Primary diagnosis code"
+                                        },
+                                        "description": "Primary diagnosis coded with ICD-10 and mapped to SNOMED CT where available.",
+                                        "title": "Primary diagnosis code"
+                                    },
+                                    {
+                                        "datatype": "string",
+                                        "description_translated": {
+                                            "en": "Tumour stage classification at diagnosis."
+                                        },
+                                        "name": "tumourStage",
+                                        "property_url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/stage",
+                                        "title_translated": {
+                                            "en": "Tumour stage"
+                                        },
+                                        "description": "Tumour stage classification at diagnosis.",
+                                        "title": "Tumour stage"
+                                    },
+                                    {
+                                        "datatype": "boolean",
+                                        "description_translated": {
+                                            "en": "Indicates whether the individual is alive at the end of the observation window."
+                                        },
+                                        "name": "vitalStatus",
+                                        "property_url": "https://terminology.hl7.org/CodeSystem-v3-ObservationValue",
+                                        "title_translated": {
+                                            "en": "Vital status"
+                                        },
+                                        "description": "Indicates whether the individual is alive at the end of the observation window.",
+                                        "title": "Vital status"
+                                    }
+                                ],
+                                "title": "Variable inventory for the oncology EHR cohort"
+                            }
+                        ],
+                        "title": "Oncology EHR cohort variables dictionary"
+                    }
+                ],
+                "was_generated_by": [
+                    {
+                        "dct_type": "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/ROUTINE_RECORDS",
+                        "label": "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/ROUTINE_RECORDS",
+                        "seeAlso": "",
+                        "type": [
+                            {
+                                "name": "http://www.w3.org/ns/prov#Activity",
+                                "display_name": "http://www.w3.org/ns/prov#Activity",
+                                "count": null
+                            }
+                        ],
+                        "uri": "https://healthdcat-ap.example.org/release-7/example/generation-activity",
+                        "startedAtTime": null,
+                        "wasAssociatedWith": []
+                    }
+                ],
+                "groups": [],
+                "relationships_as_subject": [],
+                "relationships_as_object": [],
+                "dataset_status": null,
+                "has_version": [],
+                "publisher_type": [],
+                "qualified_attribution": [],
+                "qualified_relation": [],
+                "in_series": [],
+                "publisher_note": null,
+                "source": [],
+                "trusted_data_holder": null
+            }
+        }
+    }
+}

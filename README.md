@@ -98,6 +98,38 @@ consult https://quarkus.io/guides/maven-tooling.
 
 All tests are automatically executed when you build a new package.
 
+## Metadata profiles of CKAN
+
+The CKAN deployment decides the shape of a dataset through its metadata profiles
+(`GDI_METADATA_PROFILES` in `gdi-userportal-ckan-docker`: `gdi_current`, `healthdcat_r8`, or both). This
+service has no setting for it: it reads what the deployment serves.
+
+- **Lists.** A property that any profile may serve with more than one value is a list in the CKAN model
+  (`src/main/openapi/ckan.yaml`). One value arrives as a list of one entry, no value as an empty list.
+- **The API is additive.** `src/main/openapi/discovery.yaml` keeps the single-value fields of the API before
+  lists, so its clients keep working, and adds a list field next to each one: dataset `url`/`urls` and
+  `dcatType`/`dcatTypes`, agent `email`/`emails` and `url`/`urls`, qualified relation `relation`/`relations`
+  and `role`/`roles`, qualified attribution `role`/`roles`, and distribution `accessUrl`/`accessUrls`,
+  `downloadUrl`/`downloadUrls` and `rights`/`rightsStatements`. The single-value fields are deprecated and
+  hold the first entry of their list, so a `gdi_current` dataset looks as it did before lists. A
+  `rightsStatements` entry is a value and label: the value is the IRI of the statement, or its text when it
+  has no IRI (gdi_current holds one rights text, so it arrives as one entry with the text as value and label).
+  The deprecated `rights` is the label of the first statement. The agent `telephone` is new, so it is a list
+  only.
+- **R8 properties.** The properties only HealthDCAT-AP R8 defines (`alternativeTitle`, `hasStructuredData`,
+  `relatedResource`, `source`, `custodian`, `hdabCoordinator`, `variables`, the opening hours of an agent, and
+  `hasPolicy` and the checksum entity of a distribution) are in the models. They are empty when the
+  deployment does not use that profile. The checksum is `hash` for `gdi_current` and the checksum entity for
+  R8, and both end up in `checksum` and `checksumAlgorithm`.
+- **Unknown properties** are ignored, so a profile with more fields than this service knows does not fail.
+- **Unexpected shapes fail.** Apart from one value read as a list, a field that arrives in another shape than
+  the model declares (a list where a text is expected, say) fails the request instead of being repaired by
+  dropping values. Fix the model when a profile serves a new shape.
+
+To support a property of a new profile: add it to `ckan.yaml` (as an array when any profile may serve several
+values) and to `discovery.yaml` (a new property can be a list right away; never change the type of an existing one), add its `@Mapping` to `CkanDatasetsMapper`, and add a case to
+`MetadataProfileShapesTest`. A property that is not added is ignored.
+
 ## License
 
 - All original source code is licensed under [Apache-2.0](./LICENSES/Apache-2.0.txt).

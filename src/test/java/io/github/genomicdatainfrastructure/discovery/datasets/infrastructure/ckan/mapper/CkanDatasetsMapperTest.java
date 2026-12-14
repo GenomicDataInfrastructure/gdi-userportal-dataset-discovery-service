@@ -27,6 +27,68 @@ class CkanDatasetsMapperTest {
 
     private final CkanDatasetsMapper mapper = new CkanDatasetsMapperImpl();
 
+    /*
+     * The deprecated single-value fields hold the first entry of their list field. MapStruct only
+     * calls these helpers with a list, so the null and empty cases are checked here directly.
+     */
+    @Nested
+    class FirstEntryTest {
+
+        @Test
+        void a_missing_list_gives_no_first_entry() {
+            assertThat(mapper.firstText(null)).isNull();
+            assertThat(mapper.firstValueLabel(null)).isNull();
+            assertThat(mapper.firstRightsLabel(null)).isNull();
+        }
+
+        @Test
+        void an_empty_list_gives_no_first_entry() {
+            assertThat(mapper.firstText(List.of())).isNull();
+            assertThat(mapper.firstValueLabel(List.of())).isNull();
+            assertThat(mapper.firstRightsLabel(List.of())).isNull();
+        }
+
+        @Test
+        void entries_without_a_value_are_skipped() {
+            var texts = new ArrayList<String>();
+            texts.add(null);
+            texts.add("https://example.org/a");
+            assertThat(mapper.firstText(texts)).isEqualTo("https://example.org/a");
+
+            var valueLabels = new ArrayList<CkanValueLabel>();
+            valueLabels.add(null);
+            valueLabels.add(CkanValueLabel.builder().build());
+            valueLabels.add(CkanValueLabel.builder().name("http://example.org/type").build());
+            assertThat(mapper.firstValueLabel(valueLabels)).isEqualTo(ValueLabel.builder()
+                    .value("http://example.org/type")
+                    .label("http://example.org/type")
+                    .build());
+        }
+
+        @Test
+        void the_rights_text_is_the_label_of_the_first_statement_or_its_iri() {
+            var rights = new ArrayList<CkanRight>();
+            rights.add(null);
+            rights.add(CkanRight.builder().build());
+            rights.add(CkanRight.builder().uri("https://example.org/licence").build());
+            rights.add(CkanRight.builder().label("Second").build());
+
+            assertThat(mapper.firstRightsLabel(rights)).isEqualTo("https://example.org/licence");
+            assertThat(mapper.mapRights(rights)).hasSize(2);
+        }
+
+        @Test
+        void a_date_with_line_breaks_is_not_read() {
+            assertThat(mapper.map("2024-01-01\r\nINFO forged log line")).isNull();
+        }
+
+        @Test
+        void a_value_label_with_only_a_label_uses_it_as_value() {
+            assertThat(mapper.map(CkanValueLabel.builder().displayName("Open").build()))
+                    .isEqualTo(ValueLabel.builder().value("Open").label("Open").build());
+        }
+    }
+
     @Nested
     class RetrievedDatasetTest {
 
@@ -36,6 +98,10 @@ class CkanDatasetsMapperTest {
 
             final var actual = mapper.map(ckanPackage);
             final var expected = RetrievedDataset.builder()
+                    .dcatTypes(List.of())
+                    .custodian(List.of())
+                    .hdabCoordinator(List.of())
+                    .variables(List.of())
                     .isSeries(false)
                     .conformsTo(List.of())
                     .distributions(List.of())
@@ -94,11 +160,127 @@ class CkanDatasetsMapperTest {
         }
 
         @Test
+        void given_publisher_with_note_and_several_types_should_map_the_note_and_every_type() {
+            final var ckanPackage = CkanPackage.builder()
+                    .publisher(List.of(
+                            CkanAgent.builder()
+                                    .name("publisherName")
+                                    .publisherNote("Publisher example note")
+                                    .publisherType(List.of(
+                                            getCkanValueLabel("Company",
+                                                    "http://purl.org/adms/publishertype/Company"),
+                                            getCkanValueLabel("National authority",
+                                                    "http://purl.org/adms/publishertype/NationalAuthority")))
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getPublishers())
+                    .singleElement()
+                    .satisfies(publisher -> {
+                        assertThat(publisher.getPublisherNote())
+                                .isEqualTo("Publisher example note");
+                        assertThat(publisher.getPublisherType())
+                                .containsExactly(
+                                        getValueLabel("Company",
+                                                "http://purl.org/adms/publishertype/Company"),
+                                        getValueLabel("National authority",
+                                                "http://purl.org/adms/publishertype/NationalAuthority"));
+                    });
+        }
+
+        @Test
+        void given_publisher_without_note_and_types_should_leave_them_empty() {
+            final var ckanPackage = CkanPackage.builder()
+                    .publisher(List.of(CkanAgent.builder().name("publisherName").build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getPublishers())
+                    .singleElement()
+                    .satisfies(publisher -> {
+                        assertThat(publisher.getPublisherNote()).isNull();
+                        assertThat(publisher.getPublisherType()).isEmpty();
+                    });
+        }
+
+        @Test
+        void given_resource_with_issued_and_modified_should_map_release_and_modification_date() {
+            final var ckanPackage = CkanPackage.builder()
+                    .resources(List.of(
+                            CkanResource.builder()
+                                    .id("resource_id")
+                                    .issued("2024-01-01T00:00:00+00:00")
+                                    .modified("2024-02-02T00:00:00+00:00")
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getDistributions())
+                    .singleElement()
+                    .satisfies(distribution -> {
+                        assertThat(distribution.getCreatedAt())
+                                .isEqualTo(parse("2024-01-01T00:00:00+00:00"));
+                        assertThat(distribution.getModifiedAt())
+                                .isEqualTo(parse("2024-02-02T00:00:00+00:00"));
+                    });
+        }
+
+        @Test
+        void given_dates_in_the_formats_ckan_serves_should_map_them_to_utc() {
+            assertThat(mapper.map("2024-01-01T10:00:00+02:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+02:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01T10:00:00.123456"))
+                    .isEqualTo(parse("2024-01-01T10:00:00+00:00"));
+            assertThat(mapper.map("2024-01-01")).isEqualTo(parse("2024-01-01T00:00:00+00:00"));
+        }
+
+        @Test
+        void given_a_date_that_cannot_be_read_should_map_it_to_null_instead_of_failing() {
+            final var ckanPackage = CkanPackage.builder()
+                    .resources(List.of(
+                            CkanResource.builder()
+                                    .id("resource_id")
+                                    .issued("not a date")
+                                    .modified("2024-13-45")
+                                    .build()))
+                    .build();
+
+            final var actual = mapper.map(ckanPackage);
+
+            assertThat(actual.getDistributions())
+                    .singleElement()
+                    .satisfies(distribution -> {
+                        assertThat(distribution.getCreatedAt()).isNull();
+                        assertThat(distribution.getModifiedAt()).isNull();
+                    });
+        }
+
+        @Test
+        void given_only_one_bound_of_the_typical_age_should_keep_it_and_leave_the_other_null() {
+            final var onlyMin = mapper.map(CkanPackage.builder().minTypicalAge(18).build());
+            final var onlyMax = mapper.map(CkanPackage.builder().maxTypicalAge(65).build());
+
+            assertThat(onlyMin.getMinTypicalAge()).isEqualTo(18);
+            assertThat(onlyMin.getMaxTypicalAge()).isNull();
+            assertThat(onlyMax.getMinTypicalAge()).isNull();
+            assertThat(onlyMax.getMaxTypicalAge()).isEqualTo(65);
+        }
+
+        @Test
         void given_ckanPackage_should_be_mapped_to_expected_values() {
             final var ckanPackage = buildCkanPackage();
 
             final var actual = mapper.map(ckanPackage);
             final var expected = RetrievedDataset.builder()
+                    .custodian(List.of())
+                    .hdabCoordinator(List.of())
+                    .variables(List.of())
                     .id("id")
                     .identifier("identifier")
                     .title("title")
@@ -106,37 +288,49 @@ class CkanDatasetsMapperTest {
                     .version("1.0.0")
                     .ownerOrg("test-organization")
                     .dcatType(getValueLabel("type", "type-uri"))
+                    .dcatTypes(List.of(getValueLabel("type", "type-uri")))
                     .description("notes")
                     .themes(getValueLabels("theme", "theme-name", 3))
                     .createdAt(parse("2024-07-01T22:00:00+00:00"))
                     .modifiedAt(parse("2024-07-02T22:00:00+00:00"))
                     .url("url")
+                    .urls(List.of("url"))
                     .languages(getValueLabels("language", "en", 2))
                     .hasVersions(getValueLabels("version", "1"))
                     .creators(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
+                                    .openingHours(List.of())
+                                    .specialOpeningHours(List.of())
                                     .name("creatorName")
                                     .identifier(List.of("creatorIdentifier"))
                                     .email("email")
+                                    .emails(List.of("email"))
                                     .url("url")
+                                    .urls(List.of("url"))
                                     .homepage("http://example.com/creator1")
                                     .type(getValueLabel("Creator Type",
                                             "http://example.com/creator/type"))
                                     .country(List.of(getValueLabel("Netherlands",
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of(
-                                            Agent.builder()
+                                            Agent.builder().publisherType(List.of())
+                                                    .openingHours(List.of())
+                                                    .specialOpeningHours(List.of())
                                                     .name("Parent Org 1")
                                                     .country(List.of())
                                                     .actedOnBehalfOf(List.of())
                                                     .build()
                                     ))
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
+                                    .openingHours(List.of())
+                                    .specialOpeningHours(List.of())
                                     .name("creatorName2")
                                     .identifier(List.of("creatorIdentifier2"))
                                     .email("email2")
+                                    .emails(List.of("email2"))
                                     .url("url2")
+                                    .urls(List.of("url2"))
                                     .homepage("http://example.com/creator2")
                                     .type(getValueLabel("Creator Type 2",
                                             "http://example.com/creator/type2"))
@@ -146,11 +340,15 @@ class CkanDatasetsMapperTest {
                                     .build()
                     ))
                     .publishers(List.of(
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
+                                    .openingHours(List.of())
+                                    .specialOpeningHours(List.of())
                                     .name("publisherName")
                                     .identifier(List.of("publisherIdentifier"))
                                     .email("email")
+                                    .emails(List.of("email"))
                                     .url("url")
+                                    .urls(List.of("url"))
                                     .homepage("http://example.com/publisher1")
                                     .type(getValueLabel("Publisher Type",
                                             "http://example.com/publisher/type"))
@@ -158,11 +356,15 @@ class CkanDatasetsMapperTest {
                                             "http://publications.europa.eu/resource/authority/country/NLD")))
                                     .actedOnBehalfOf(List.of())
                                     .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
+                                    .openingHours(List.of())
+                                    .specialOpeningHours(List.of())
                                     .name("publisherName2")
                                     .identifier(List.of("publisherIdentifier2"))
                                     .email("email2")
+                                    .emails(List.of("email2"))
                                     .url("url2")
+                                    .urls(List.of("url2"))
                                     .homepage("http://example.com/publisher2")
                                     .type(getValueLabel("Publisher Type 2",
                                             "http://example.com/publisher/type2"))
@@ -181,6 +383,7 @@ class CkanDatasetsMapperTest {
                     .spatial(getValueLabel("spatial", "uri"))
                     .distributions(List.of(
                             RetrievedDistribution.builder()
+                                    .rightsStatements(List.of())
                                     .id("resource_id")
                                     .title("resource_name")
                                     .description("resource_description")
@@ -188,7 +391,9 @@ class CkanDatasetsMapperTest {
                                     .modifiedAt(parse("2025-03-19T13:37:05Z"))
                                     .format(getValueLabel("format", "pdf", 1))
                                     .accessUrl("https://accessUrl.com")
+                                    .accessUrls(List.of("https://accessUrl.com"))
                                     .downloadUrl("https://downloadUrl.com")
+                                    .downloadUrls(List.of("https://downloadUrl.com"))
                                     .compressionFormat(getValueLabel("gzip", "gzip"))
                                     .checksumAlgorithm(getValueLabel("SHA-256", "sha-256"))
                                     .languages(getValueLabels("language", "en", 2))
@@ -237,6 +442,7 @@ class CkanDatasetsMapperTest {
                     .alternateIdentifier(List.of("internalURI:admsIdentifier0"))
                     .analytics(List.of(
                             RetrievedDistribution.builder()
+                                    .rightsStatements(List.of())
                                     .id("analytics_resource_id")
                                     .title("analytics_resource_name")
                                     .description("analytics_resource_description")
@@ -244,7 +450,9 @@ class CkanDatasetsMapperTest {
                                     .modifiedAt(parse("2025-03-19T13:37:05Z"))
                                     .format(getValueLabel("format", "json", 1))
                                     .accessUrl("https://analytics-accessUrl.com")
+                                    .accessUrls(List.of("https://analytics-accessUrl.com"))
                                     .downloadUrl("https://analytics-downloadUrl.com")
+                                    .downloadUrls(List.of("https://analytics-downloadUrl.com"))
                                     .languages(List.of())
                                     .conformsTo(List.of())
                                     .applicableLegislation(List.of())
@@ -254,6 +462,7 @@ class CkanDatasetsMapperTest {
                                     .build()))
                     .samples(List.of(
                             RetrievedDistribution.builder()
+                                    .rightsStatements(List.of())
                                     .id("sample_resource_id")
                                     .title("sample_resource_name")
                                     .description("sample_resource_description")
@@ -261,7 +470,9 @@ class CkanDatasetsMapperTest {
                                     .modifiedAt(parse("2025-03-19T13:37:05Z"))
                                     .format(getValueLabel("format", "csv", 1))
                                     .accessUrl("https://sample-accessUrl.com")
+                                    .accessUrls(List.of("https://sample-accessUrl.com"))
                                     .downloadUrl("https://sample-downloadUrl.com")
+                                    .downloadUrls(List.of("https://sample-downloadUrl.com"))
                                     .languages(List.of())
                                     .conformsTo(List.of())
                                     .applicableLegislation(List.of())
@@ -277,10 +488,14 @@ class CkanDatasetsMapperTest {
                             getValueLabel("Code Label Two", "http://example.com/code2", 8)))
                     .codingSystem(List.of(
                             getValueLabel("Coding System", "http://example.com/codingSystem")))
-                    .hdab(List.of(Agent.builder()
+                    .hdab(List.of(Agent.builder().publisherType(List.of())
+                            .openingHours(List.of())
+                            .specialOpeningHours(List.of())
                             .name("EU Health Data Access Body")
                             .email("hdab@example.com")
+                            .emails(List.of("hdab@example.com"))
                             .url("https://www.example.com/hdab")
+                            .urls(List.of("https://www.example.com/hdab"))
                             .country(List.of())
                             .actedOnBehalfOf(List.of())
                             .build()))
@@ -316,8 +531,11 @@ class CkanDatasetsMapperTest {
                     .qualifiedRelation(List.of(
                             RetrievedDatasetQualifiedRelationInner.builder()
                                     .relation("http://example.com/dataset/3.141592")
+                                    .relations(List.of("http://example.com/dataset/3.141592"))
                                     .role(getValueLabel("Academic Research Role",
                                             "https://w3id.org/dpv#AcademicResearchRole", 11))
+                                    .roles(List.of(getValueLabel("Academic Research Role",
+                                            "https://w3id.org/dpv#AcademicResearchRole", 11)))
                                     .build()))
                     .retentionPeriod(List.of(
                             TimeWindow.builder()
@@ -418,10 +636,10 @@ class CkanDatasetsMapperTest {
                         .name("resource_name")
                         .description("resource_description")
                         .format(getCkanValueLabel("format", "pdf", 1))
-                        .accessUrl("https://accessUrl.com")
-                        .downloadUrl("https://downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .accessUrl(List.of("https://accessUrl.com"))
+                        .downloadUrl(List.of("https://downloadUrl.com"))
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .compressFormat(getCkanValueLabel("gzip", "gzip"))
                         .hashAlgorithm(getCkanValueLabel("SHA-256", "sha-256"))
                         .accessServices(List.of(buildCkanAccessService()))
@@ -439,10 +657,10 @@ class CkanDatasetsMapperTest {
                         .uri("http://example.com/analytics")
                         .description("analytics_resource_description")
                         .format(getCkanValueLabel("format", "json", 1))
-                        .accessUrl("https://analytics-accessUrl.com")
-                        .downloadUrl("https://analytics-downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .accessUrl(List.of("https://analytics-accessUrl.com"))
+                        .downloadUrl(List.of("https://analytics-downloadUrl.com"))
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .build(),
                 // Sample distribution resource
                 CkanResource.builder()
@@ -451,10 +669,10 @@ class CkanDatasetsMapperTest {
                         .uri("http://example.com/sample")
                         .description("sample_resource_description")
                         .format(getCkanValueLabel("format", "csv", 1))
-                        .accessUrl("https://sample-accessUrl.com")
-                        .downloadUrl("https://sample-downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .accessUrl(List.of("https://sample-accessUrl.com"))
+                        .downloadUrl(List.of("https://sample-downloadUrl.com"))
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .build()
         );
     }
@@ -468,13 +686,13 @@ class CkanDatasetsMapperTest {
                 .licenseId("CC-BY-4.0")
                 .ownerOrg("test-organization")
                 .type(getCkanValueLabel("dataset", "dataset"))
-                .dcatType(getCkanValueLabel("type", "type-uri"))
+                .dcatType(List.of(getCkanValueLabel("type", "type-uri")))
                 .notes("notes")
                 .theme(getCkanValueLabels("theme", "theme-name", 3))
                 .issued("2024-07-01T22:00:00+00:00")
                 .modified("2024-07-02T22:00:00Z")
                 .tags(getCkanTags())
-                .url("url")
+                .url(List.of("url"))
                 .language(getCkanValueLabels("language", "en", 2))
                 .hasVersion(getCkanValueLabels("version", "1"))
                 .accessRights(getCkanValueLabel("accessRights", "public", 10))
@@ -502,8 +720,8 @@ class CkanDatasetsMapperTest {
                         CkanAgent.builder()
                                 .name("creatorName")
                                 .identifier(List.of("creatorIdentifier"))
-                                .email("email")
-                                .url("url")
+                                .email(List.of("email"))
+                                .url(List.of("url"))
                                 .homepage("http://example.com/creator1")
                                 .type(getCkanValueLabel("Creator Type",
                                         "http://example.com/creator/type"))
@@ -518,8 +736,8 @@ class CkanDatasetsMapperTest {
                         CkanAgent.builder()
                                 .name("creatorName2")
                                 .identifier(List.of("creatorIdentifier2"))
-                                .email("email2")
-                                .url("url2")
+                                .email(List.of("email2"))
+                                .url(List.of("url2"))
                                 .homepage("http://example.com/creator2")
                                 .type(getCkanValueLabel("Creator Type 2",
                                         "http://example.com/creator/type2"))
@@ -531,8 +749,8 @@ class CkanDatasetsMapperTest {
                         CkanAgent.builder()
                                 .name("publisherName")
                                 .identifier(List.of("publisherIdentifier"))
-                                .email("email")
-                                .url("url")
+                                .email(List.of("email"))
+                                .url(List.of("url"))
                                 .homepage("http://example.com/publisher1")
                                 .type(getCkanValueLabel("Publisher Type",
                                         "http://example.com/publisher/type"))
@@ -542,8 +760,8 @@ class CkanDatasetsMapperTest {
                         CkanAgent.builder()
                                 .name("publisherName2")
                                 .identifier(List.of("publisherIdentifier2"))
-                                .email("email2")
-                                .url("url2")
+                                .email(List.of("email2"))
+                                .url(List.of("url2"))
                                 .homepage("http://example.com/publisher2")
                                 .type(getCkanValueLabel("Publisher Type 2",
                                         "http://example.com/publisher/type2"))
@@ -579,8 +797,8 @@ class CkanDatasetsMapperTest {
                 .hdab(List.of(
                         CkanAgent.builder()
                                 .name("EU Health Data Access Body")
-                                .url("https://www.example.com/hdab")
-                                .email("hdab@example.com")
+                                .url(List.of("https://www.example.com/hdab"))
+                                .email(List.of("hdab@example.com"))
                                 .build()
                 )
                 )
@@ -614,9 +832,9 @@ class CkanDatasetsMapperTest {
                         "Regulation (EU) 2022/868", "http://data.europa.eu/eli/reg/2022/868/oj")))
                 .qualifiedRelation(List.of(
                         CkanPackageQualifiedRelationInner.builder()
-                                .role(getCkanValueLabel("Academic Research Role",
-                                        "https://w3id.org/dpv#AcademicResearchRole", 11))
-                                .relation("http://example.com/dataset/3.141592")
+                                .role(List.of(getCkanValueLabel("Academic Research Role",
+                                        "https://w3id.org/dpv#AcademicResearchRole", 11)))
+                                .relation(List.of("http://example.com/dataset/3.141592"))
                                 .build()
                 ))
                 .qualityAnnotation(List.of(
@@ -762,8 +980,8 @@ class CkanDatasetsMapperTest {
                     .title("Dataset title")
                     .notes("Dataset description")
                     .datasetType("externally-governed")
-                    .dcatType(getCkanValueLabel("Synthetic data",
-                            "https://publications.europa.eu/resource/authority/dataset-type/SYNTHETIC_DATA"))
+                    .dcatType(List.of(getCkanValueLabel("Synthetic data",
+                            "https://publications.europa.eu/resource/authority/dataset-type/SYNTHETIC_DATA")))
                     .build();
 
             final var actual = mapper.mapToSearchedDataset(ckanPackage);
@@ -816,10 +1034,14 @@ class CkanDatasetsMapperTest {
                     .datasetType("type")
                     .isSeries(false)
                     .description("notes")
-                    .publishers(List.of(Agent.builder()
+                    .publishers(List.of(Agent.builder().publisherType(List.of())
+                            .openingHours(List.of())
+                            .specialOpeningHours(List.of())
                             .name("publisherName")
                             .email("email")
+                            .emails(List.of("email"))
                             .url("url")
+                            .urls(List.of("url"))
                             .homepage("http://example.com/publisher1")
                             .identifier(List.of("publisherIdentifier"))
                             .type(getValueLabel("Publisher Type",
@@ -828,10 +1050,14 @@ class CkanDatasetsMapperTest {
                                     "http://publications.europa.eu/resource/authority/country/NLD")))
                             .actedOnBehalfOf(List.of())
                             .build(),
-                            Agent.builder()
+                            Agent.builder().publisherType(List.of())
+                                    .openingHours(List.of())
+                                    .specialOpeningHours(List.of())
                                     .name("publisherName2")
                                     .email("email2")
+                                    .emails(List.of("email2"))
                                     .url("url2")
+                                    .urls(List.of("url2"))
                                     .homepage("http://example.com/publisher2")
                                     .identifier(List.of("publisherIdentifier2"))
                                     .type(getValueLabel("Publisher Type 2",
@@ -876,17 +1102,19 @@ class CkanDatasetsMapperTest {
                     .qualifiedAttribution(List.of(
                             io.github.genomicdatainfrastructure.discovery.remote.ckan.model.CkanPackageQualifiedAttributionInner
                                     .builder()
-                                    .role(role)
+                                    .role(List.of(role))
                                     .build()))
                     .build();
 
             var actual = mapper.map(ckanPackage).getQualifiedAttribution();
 
-            assertThat(actual).hasSize(1);
-            assertThat(actual.get(0).getRole()).isEqualTo(ValueLabel.builder()
+            var expectedRole = ValueLabel.builder()
                     .value("http://inspire.ec.europa.eu/metadata-codelist/ResponsiblePartyRole/author")
                     .label("Author")
-                    .build());
+                    .build();
+            assertThat(actual).hasSize(1);
+            assertThat(actual.get(0).getRole()).isEqualTo(expectedRole);
+            assertThat(actual.get(0).getRoles()).containsExactly(expectedRole);
         }
     }
 
@@ -991,10 +1219,10 @@ class CkanDatasetsMapperTest {
                         .name("resource_name")
                         .description("resource_description")
                         .format(getCkanValueLabel("format", "pdf", 1))
-                        .accessUrl("https://accessUrl.com")
-                        .downloadUrl("https://downloadUrl.com")
-                        .issuedDate("2025-03-19")
-                        .modifiedDate("2025-03-19T13:37:05Z")
+                        .accessUrl(List.of("https://accessUrl.com"))
+                        .downloadUrl(List.of("https://downloadUrl.com"))
+                        .issued("2025-03-19")
+                        .modified("2025-03-19T13:37:05Z")
                         .compressFormat(getCkanValueLabel("gzip", "gzip"))
                         .hashAlgorithm(getCkanValueLabel("SHA-256", "sha-256"))
                         .accessServices(List.of(accessService))

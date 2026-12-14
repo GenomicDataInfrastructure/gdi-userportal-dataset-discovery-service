@@ -492,6 +492,14 @@ components:
         url:
           type: string
           title: Dataset URL
+          deprecated: true
+          description: "Deprecated: the first entry of urls. Kept so that clients of the single value keep working; use urls."
+        urls:
+          type: array
+          title: Dataset URLs
+          description: Landing pages of the dataset.
+          items:
+            type: string
         languages:
           type: array
           items:
@@ -534,6 +542,13 @@ components:
           title: Distributions
         dcatType:
           $ref: "#/components/schemas/ValueLabel"
+        dcatTypes:
+          type: array
+          description: >-
+            Types of the dataset. Replaces dcatType, which is deprecated and holds the first entry
+            (dcatType keeps a plain reference so that its type stays the same for clients).
+          items:
+            $ref: "#/components/schemas/ValueLabel"
         # Below are properties from HealthDCAT
         publisherCoverage:
           type: array
@@ -545,6 +560,35 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Agent"
+        # Below are properties that only HealthDCAT-AP R8 defines. They are empty when the CKAN
+        # deployment does not use that profile.
+        alternativeTitle:
+          type: array
+          items:
+            type: string
+        hasStructuredData:
+          type: boolean
+        relatedResource:
+          type: array
+          items:
+            type: string
+        source:
+          type: array
+          items:
+            type: string
+        custodian:
+          type: array
+          items:
+            $ref: "#/components/schemas/Agent"
+        hdabCoordinator:
+          type: array
+          items:
+            $ref: "#/components/schemas/Agent"
+        variables:
+          type: array
+          description: The variables of a structured dataset, as table groups of tables and columns.
+          items:
+            $ref: "#/components/schemas/VariableGroup"
         spatialCoverage:
           type: array
           description: A geographic region that is covered by the dataset.
@@ -623,8 +667,20 @@ components:
             properties:
               relation:
                 type: string
+                deprecated: true
+                description: "Deprecated: the first entry of relations. Kept so that clients of the single value keep working; use relations."
+              relations:
+                type: array
+                items:
+                  type: string
               role:
                 $ref: "#/components/schemas/ValueLabel"
+              roles:
+                type: array
+                description: >-
+                  Roles of the relation. Replaces role, which is deprecated and holds the first entry.
+                items:
+                  $ref: "#/components/schemas/ValueLabel"
         personalData:
           type: array
           items:
@@ -735,6 +791,13 @@ components:
         accessUrl:
           type: string
           title: Access URL
+          deprecated: true
+          description: "Deprecated: the first entry of accessUrls. Kept so that clients of the single value keep working; use accessUrls."
+        accessUrls:
+          type: array
+          title: Access URLs
+          items:
+            type: string
         applicableLegislation:
           type: array
           items:
@@ -759,6 +822,16 @@ components:
         downloadUrl:
           type: string
           title: Download URL
+          deprecated: true
+          description: "Deprecated: the first entry of downloadUrls. Kept so that clients of the single value keep working; use downloadUrls."
+        downloadUrls:
+          type: array
+          title: Download URLs
+          items:
+            type: string
+        hasPolicy:
+          type: string
+          description: IRI of the ODRL policy of the distribution (HealthDCAT-AP R8).
         format:
           $ref: "#/components/schemas/ValueLabel"
         languages:
@@ -789,6 +862,19 @@ components:
             $ref: "#/components/schemas/TimeWindow"
         rights:
           type: string
+          deprecated: true
+          description: >-
+            Deprecated: the label (the text, or the IRI when there is no text) of the first entry of
+            rightsStatements. Kept so that clients of the single text keep working; use
+            rightsStatements.
+        rightsStatements:
+          type: array
+          description: >-
+            Rights statements. The value is the IRI of the statement, or its text when it has no IRI
+            (a deployment whose profile holds one rights text returns one statement with the text as
+            both value and label).
+          items:
+            $ref: "#/components/schemas/ValueLabel"
         status:
           $ref: "#/components/schemas/ValueLabel"
         temporalResolution:
@@ -835,6 +921,10 @@ components:
               description:
                 type: string
                 nullable: true
+              documentation:
+                type: array
+                items:
+                  type: string
               endpointDescription:
                 type: string
               endpoint_url:
@@ -955,26 +1045,105 @@ components:
           type: string
           title: identifier
           description: Unique identifier for the contact point.
-      required:
-        - name
-        - email
+    OpeningHours:
+      properties:
+        description:
+          type: string
+        frequency:
+          type: array
+          items:
+            type: string
+    VariableGroup:
+      properties:
+        title:
+          type: string
+        tables:
+          type: array
+          items:
+            $ref: "#/components/schemas/VariableTable"
+    VariableTable:
+      properties:
+        title:
+          type: string
+        keyword:
+          type: array
+          items:
+            type: string
+        url:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/VariableColumn"
+    VariableColumn:
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        datatype:
+          type: string
+        propertyUrl:
+          type: string
     Agent:
       properties:
+        uri:
+          type: string
+          title: uri
         name:
           type: string
           title: name
         email:
           type: string
           title: email
+          deprecated: true
+          description: "Deprecated: the first entry of emails. Kept so that clients of the single value keep working; use emails."
+        emails:
+          type: array
+          title: emails
+          items:
+            type: string
         url:
           type: string
           title: url
+          deprecated: true
+          description: "Deprecated: the first entry of urls. Kept so that clients of the single value keep working; use urls."
+        urls:
+          type: array
+          title: urls
+          items:
+            type: string
+        telephone:
+          type: array
+          title: telephone
+          items:
+            type: string
+        openingHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpeningHours"
+        specialOpeningHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpeningHours"
         homepage:
           type: string
           title: homepage
           description: Homepage URL for the agent.
         type:
           $ref: "#/components/schemas/ValueLabel"
+        publisherNote:
+          type: string
+          title: publisher note
+          description: A description of the activities of the agent.
+        publisherType:
+          type: array
+          title: publisher type
+          description: Type of organisation of the agent.
+          items:
+            $ref: "#/components/schemas/ValueLabel"
         identifier:
           type: array
           title: identifier
@@ -1239,6 +1408,12 @@ components:
       properties:
         role:
           $ref: "#/components/schemas/ValueLabel"
+        roles:
+          type: array
+          description: >-
+            Roles of the attribution. Replaces role, which is deprecated and holds the first entry.
+          items:
+            $ref: "#/components/schemas/ValueLabel"
         agent:
           type: array
           items:

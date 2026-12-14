@@ -10,7 +10,9 @@ import io.github.genomicdatainfrastructure.discovery.BaseTest;
 import io.quarkus.test.junit.QuarkusTest;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.startsWith;
 
 @QuarkusTest
 class RetrieveDatasetTest extends BaseTest {
@@ -52,7 +54,53 @@ class RetrieveDatasetTest extends BaseTest {
                 .when()
                 .get("/api/v1/datasets/e1b3eff9-13eb-48b0-b180-7ecb76b84454")
                 .then()
-                .statusCode(200);
+                .statusCode(200)
+                .body("distributions[0].createdAt", startsWith("2024-01-01T00:00:00"))
+                .body("distributions[0].modifiedAt", startsWith("2024-02-02T00:00:00"))
+                // gdi_current serves one URL: the field keeps the text of the API before lists
+                .body("url", equalTo(
+                        "https://covid19initiatives.health-ri.nl/p/Project/27866022694497975"))
+                .body("urls", contains(
+                        "https://covid19initiatives.health-ri.nl/p/Project/27866022694497975"));
+    }
+
+    @Test
+    /*
+     * A real enhanced_package_show response of dev (HealthDCAT-AP R8 example, harvested with
+     * GDI_METADATA_PROFILES="gdi_current healthdcat_r8"): with gdi_current first, CKAN serves one
+     * value where R8 allows several, and the R8-only properties next to them.
+     */
+    void retrieves_dataset_served_by_the_healthdcat_r8_profile() {
+        given()
+                .when()
+                .get("/api/v1/datasets/cross-border-oncology-ehr-cohort-2024")
+                .then()
+                .statusCode(200)
+                .body("title", equalTo("Cross-border oncology EHR cohort 2024"))
+                .body("url", equalTo(
+                        "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024"))
+                .body("urls", contains(
+                        "https://healthdcat-ap.example.org/datasets/oncology-ehrs-2024"))
+                .body("dcatType.label", equalTo("Statistical data"))
+                .body("dcatTypes.value", contains(
+                        "http://publications.europa.eu/resource/authority/dataset-type/STATISTICAL"))
+                .body("alternativeTitle", contains("EU Oncology Cohort 2024"))
+                .body("hasStructuredData", equalTo(true))
+                .body("relatedResource", contains(
+                        "https://health.example.org/publications/oncology-cohort-methodology"))
+                .body("publishers[0].name", equalTo("Belgian National Cancer Registry"))
+                .body("publishers[0].email", equalTo("publisher-contact@example.org"))
+                .body("publishers[0].emails", contains("publisher-contact@example.org"))
+                .body("publishers[0].url", equalTo(
+                        "https://healthdcat-ap.example.org/contacts/publisher"))
+                .body("custodian[0].name", equalTo("National Hospital Data Custodian Service"))
+                .body("hdabCoordinator[0].name", equalTo("European HDAB Coordination Office"))
+                .body("hdabCoordinator[0].urls", contains(
+                        "https://healthdcat-ap.example.org/contacts/hdab-coordinator"))
+                .body("variables[0].title", equalTo("Oncology EHR cohort variables dictionary"))
+                .body("variables[0].tables[0].columns[0].name", equalTo("encounterDate"))
+                .body("variables[0].tables[0].columns[0].datatype", equalTo("dateTime"))
+                .body("contacts[0].email", equalTo("oncology-dataset-support@example.org"));
     }
 
     @Test

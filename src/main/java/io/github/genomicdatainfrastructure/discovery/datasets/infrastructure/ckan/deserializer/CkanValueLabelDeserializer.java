@@ -23,6 +23,12 @@ public class CkanValueLabelDeserializer extends JsonDeserializer<CkanValueLabel>
             DeserializationContext context) throws IOException {
         JsonNode node = parser.getCodec().readTree(parser);
 
+        if (node != null && node.isArray()) {
+            // Fail visibly: reading one entry of a list would silently drop the others.
+            return context.reportInputMismatch(CkanValueLabel.class,
+                    "A value and label cannot be read from a list");
+        }
+
         if (node == null || node.isNull() || node.isMissingNode()) {
             return null;
         }
@@ -32,7 +38,9 @@ public class CkanValueLabelDeserializer extends JsonDeserializer<CkanValueLabel>
         }
 
         if (!node.isObject()) {
-            return null;
+            // Fail visibly: a number or a boolean is not a value and label.
+            return context.reportInputMismatch(CkanValueLabel.class,
+                    "A value and label is a text or an object, not %s", node.getNodeType());
         }
 
         var name = textOrNull(node.get("name"));

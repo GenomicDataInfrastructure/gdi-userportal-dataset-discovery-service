@@ -11,8 +11,10 @@ import com.fasterxml.jackson.databind.cfg.CoercionAction;
 import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
 import com.fasterxml.jackson.databind.type.LogicalType;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.ckan.deserializer.CkanRightDeserializer;
 import io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.ckan.deserializer.CkanValueLabelDeserializer;
 import io.github.genomicdatainfrastructure.discovery.remote.beacon.individuals.model.BeaconRequestQueryFilter;
+import io.github.genomicdatainfrastructure.discovery.remote.ckan.model.CkanRight;
 import io.github.genomicdatainfrastructure.discovery.remote.ckan.model.CkanValueLabel;
 import io.quarkus.jackson.ObjectMapperCustomizer;
 import jakarta.inject.Singleton;
@@ -26,6 +28,12 @@ import jakarta.inject.Singleton;
  *
  * This configuration allows Jackson to coerce empty strings to null for POJO
  * types, preventing deserialization errors.
+ *
+ * The shape of a CKAN field also depends on the metadata profile of the CKAN
+ * deployment (gdi_current, HealthDCAT-AP R8, ...): a profile can serve a list
+ * where another serves one value. The CKAN model declares such a field as a
+ * list, which reads one value as well (ACCEPT_SINGLE_VALUE_AS_ARRAY). Any other
+ * shape mismatch fails visibly instead of being repaired by dropping data.
  */
 @Singleton
 public class JacksonConfig implements ObjectMapperCustomizer {
@@ -35,6 +43,8 @@ public class JacksonConfig implements ObjectMapperCustomizer {
         // CKAN may return a value-label either as an object or as a raw string URI.
         var ckanModule = new SimpleModule();
         ckanModule.addDeserializer(CkanValueLabel.class, new CkanValueLabelDeserializer());
+        // A rights statement is a plain text in gdi_current and an object (IRI and label) in R8.
+        ckanModule.addDeserializer(CkanRight.class, new CkanRightDeserializer());
         objectMapper.registerModule(ckanModule);
 
         // Accept single values for collection fields when CKAN sends a string instead of an array

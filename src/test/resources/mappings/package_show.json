@@ -20,7 +20,14 @@
                 "in_series": [
                     "series-parent-1"
                 ],
-                "resources": []
+                "resources": [
+                    {
+                        "id": "9d3f4a1c-0000-4000-8000-000000000001",
+                        "name": "COVID-NL cohort table",
+                        "issued": "2024-01-01T00:00:00+00:00",
+                        "modified": "2024-02-02T00:00:00+00:00"
+                    }
+                ]
             }
         }
     }

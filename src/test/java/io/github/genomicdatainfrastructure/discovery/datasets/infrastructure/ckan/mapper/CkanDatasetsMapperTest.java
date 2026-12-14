@@ -27,6 +27,63 @@ class CkanDatasetsMapperTest {
 
     private final CkanDatasetsMapper mapper = new CkanDatasetsMapperImpl();
 
+    /*
+     * The deprecated single-value fields hold the first entry of their list field. MapStruct only
+     * calls these helpers with a list, so the null and empty cases are checked here directly.
+     */
+    @Nested
+    class FirstEntryTest {
+
+        @Test
+        void a_missing_list_gives_no_first_entry() {
+            assertThat(mapper.firstText(null)).isNull();
+            assertThat(mapper.firstValueLabel(null)).isNull();
+            assertThat(mapper.firstRightsLabel(null)).isNull();
+        }
+
+        @Test
+        void an_empty_list_gives_no_first_entry() {
+            assertThat(mapper.firstText(List.of())).isNull();
+            assertThat(mapper.firstValueLabel(List.of())).isNull();
+            assertThat(mapper.firstRightsLabel(List.of())).isNull();
+        }
+
+        @Test
+        void entries_without_a_value_are_skipped() {
+            var texts = new ArrayList<String>();
+            texts.add(null);
+            texts.add("https://example.org/a");
+            assertThat(mapper.firstText(texts)).isEqualTo("https://example.org/a");
+
+            var valueLabels = new ArrayList<CkanValueLabel>();
+            valueLabels.add(null);
+            valueLabels.add(CkanValueLabel.builder().build());
+            valueLabels.add(CkanValueLabel.builder().name("http://example.org/type").build());
+            assertThat(mapper.firstValueLabel(valueLabels)).isEqualTo(ValueLabel.builder()
+                    .value("http://example.org/type")
+                    .label("http://example.org/type")
+                    .build());
+        }
+
+        @Test
+        void the_rights_text_is_the_label_of_the_first_statement_or_its_iri() {
+            var rights = new ArrayList<CkanRight>();
+            rights.add(null);
+            rights.add(CkanRight.builder().build());
+            rights.add(CkanRight.builder().uri("https://example.org/licence").build());
+            rights.add(CkanRight.builder().label("Second").build());
+
+            assertThat(mapper.firstRightsLabel(rights)).isEqualTo("https://example.org/licence");
+            assertThat(mapper.mapRights(rights)).hasSize(2);
+        }
+
+        @Test
+        void a_value_label_with_only_a_label_uses_it_as_value() {
+            assertThat(mapper.map(CkanValueLabel.builder().displayName("Open").build()))
+                    .isEqualTo(ValueLabel.builder().value("Open").label("Open").build());
+        }
+    }
+
     @Nested
     class RetrievedDatasetTest {
 

@@ -38,7 +38,9 @@ public class CkanValueLabelDeserializer extends JsonDeserializer<CkanValueLabel>
         }
 
         if (!node.isObject()) {
-            return null;
+            // Fail visibly: a number or a boolean is not a value and label.
+            return context.reportInputMismatch(CkanValueLabel.class,
+                    "A value and label is a text or an object, not %s", node.getNodeType());
         }
 
         var name = textOrNull(node.get("name"));

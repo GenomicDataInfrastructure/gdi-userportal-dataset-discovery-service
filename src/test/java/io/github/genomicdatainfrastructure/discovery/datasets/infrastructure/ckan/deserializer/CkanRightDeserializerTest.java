@@ -6,6 +6,7 @@ package io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.ck
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.github.genomicdatainfrastructure.discovery.config.JacksonConfig;
 import io.github.genomicdatainfrastructure.discovery.remote.ckan.model.CkanRight;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,10 +15,11 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * A rights statement is a plain text in gdi_current and an object with an IRI and a label in
- * HealthDCAT-AP R8, where the label can also arrive as a text per language or as a list.
+ * HealthDCAT-AP R8, whose label is a text per language. Any other shape fails.
  */
 class CkanRightDeserializerTest {
 
@@ -41,8 +43,25 @@ class CkanRightDeserializerTest {
     }
 
     @Test
-    void a_number_is_read_as_its_text() throws JsonProcessingException {
-        assertThat(read("5").getLabel()).isEqualTo("5");
+    void a_number_or_a_boolean_fails() {
+        assertThatThrownBy(() -> read("5")).isInstanceOf(MismatchedInputException.class);
+        assertThatThrownBy(() -> read("true")).isInstanceOf(MismatchedInputException.class);
+    }
+
+    @Test
+    void a_list_where_a_statement_is_expected_fails() {
+        assertThatThrownBy(() -> read("[\"Open\", \"Closed\"]"))
+                .isInstanceOf(MismatchedInputException.class);
+    }
+
+    @Test
+    void an_iri_that_is_not_a_text_fails() {
+        assertThatThrownBy(() -> read("""
+                {"uri": ["https://example.org/a", "https://example.org/b"]}
+                """)).isInstanceOf(MismatchedInputException.class);
+        assertThatThrownBy(() -> read("""
+                {"uri": 42}
+                """)).isInstanceOf(MismatchedInputException.class);
     }
 
     @Test
@@ -74,12 +93,27 @@ class CkanRightDeserializerTest {
     }
 
     @Test
-    void a_label_list_takes_its_first_text() throws JsonProcessingException {
-        var right = read("""
+    void a_label_that_is_not_a_text_fails() {
+        assertThatThrownBy(() -> read("""
                 {"label": ["", "Licence"]}
-                """);
+                """)).isInstanceOf(MismatchedInputException.class);
+    }
 
-        assertThat(right.getLabel()).isEqualTo("Licence");
+    @Test
+    void a_text_per_language_with_a_value_that_is_not_a_text_fails() {
+        assertThatThrownBy(() -> read("""
+                {"label_translated": {"en": {"text": "Licence"}}}
+                """)).isInstanceOf(MismatchedInputException.class);
+        assertThatThrownBy(() -> read("""
+                {"label_translated": ["Licence"]}
+                """)).isInstanceOf(MismatchedInputException.class);
+    }
+
+    @Test
+    void a_text_per_language_typed_as_one_text_is_the_label() throws JsonProcessingException {
+        assertThat(read("""
+                {"label_translated": "Licence"}
+                """).getLabel()).isEqualTo("Licence");
     }
 
     @Test

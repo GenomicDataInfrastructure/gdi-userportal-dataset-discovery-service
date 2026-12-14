@@ -444,6 +444,19 @@ class MetadataProfileShapesTest {
                     """)).isInstanceOf(MismatchedInputException.class);
         }
 
+        /*
+         * The one exception to failing on unexpected shapes, kept from main: CKAN serves {} for an
+         * empty list field such as temporal_coverage, so {} is read as an empty list.
+         */
+        @Test
+        void an_empty_object_for_a_list_field_is_an_empty_list() throws JsonProcessingException {
+            var dataset = retrieve("""
+                    {"id": "x", "title": "T", "notes": "N", "temporal_coverage": {}}
+                    """);
+
+            assertThat(dataset.getTemporalCoverage()).isEmpty();
+        }
+
         @Test
         void a_mismatch_that_is_not_a_text_still_fails() {
             assertThatThrownBy(() -> retrieve("""

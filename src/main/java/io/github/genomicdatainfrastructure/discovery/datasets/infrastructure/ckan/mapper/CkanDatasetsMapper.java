@@ -523,7 +523,10 @@ public interface CkanDatasetsMapper {
                         .truncatedTo(ChronoUnit.SECONDS)
                         .atOffset(ZoneOffset.UTC);
             } catch (DateTimeParseException ignored) {
-                LOGGER.log(Level.WARNING, "Ignoring a date that cannot be read: {0}", date);
+                // The date comes from CKAN metadata: control characters are removed so that it
+                // cannot forge log lines.
+                LOGGER.log(Level.WARNING, "Ignoring a date that cannot be read: {0}",
+                        date.replaceAll("\\p{Cntrl}", "?"));
                 return null;
             }
         }

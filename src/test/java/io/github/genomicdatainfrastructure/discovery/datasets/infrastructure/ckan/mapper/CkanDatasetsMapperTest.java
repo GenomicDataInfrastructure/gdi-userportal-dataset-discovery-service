@@ -78,6 +78,11 @@ class CkanDatasetsMapperTest {
         }
 
         @Test
+        void a_date_with_line_breaks_is_not_read() {
+            assertThat(mapper.map("2024-01-01\r\nINFO forged log line")).isNull();
+        }
+
+        @Test
         void a_value_label_with_only_a_label_uses_it_as_value() {
             assertThat(mapper.map(CkanValueLabel.builder().displayName("Open").build()))
                     .isEqualTo(ValueLabel.builder().value("Open").label("Open").build());

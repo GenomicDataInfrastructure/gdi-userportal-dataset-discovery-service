@@ -51,8 +51,9 @@ class CkanValueLabelDeserializerTest {
     }
 
     @Test
-    void a_value_that_is_neither_text_nor_object_is_no_value() throws JsonProcessingException {
-        assertThat(read("true")).isNull();
+    void a_value_that_is_neither_text_nor_object_fails() {
+        assertThatThrownBy(() -> read("true")).isInstanceOf(MismatchedInputException.class);
+        assertThatThrownBy(() -> read("3")).isInstanceOf(MismatchedInputException.class);
     }
 
     @Test

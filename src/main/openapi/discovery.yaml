@@ -541,12 +541,12 @@ components:
             $ref: "#/components/schemas/RetrievedDistribution"
           title: Distributions
         dcatType:
-          deprecated: true
-          description: "Deprecated: the first entry of dcatTypes. Kept so that clients of the single value keep working; use dcatTypes."
-          allOf:
-            - $ref: "#/components/schemas/ValueLabel"
+          $ref: "#/components/schemas/ValueLabel"
         dcatTypes:
           type: array
+          description: >-
+            Types of the dataset. Replaces dcatType, which is deprecated and holds the first entry
+            (dcatType keeps a plain reference so that its type stays the same for clients).
           items:
             $ref: "#/components/schemas/ValueLabel"
         # Below are properties from HealthDCAT
@@ -674,12 +674,11 @@ components:
                 items:
                   type: string
               role:
-                deprecated: true
-                description: "Deprecated: the first entry of roles. Kept so that clients of the single value keep working; use roles."
-                allOf:
-                  - $ref: "#/components/schemas/ValueLabel"
+                $ref: "#/components/schemas/ValueLabel"
               roles:
                 type: array
+                description: >-
+                  Roles of the relation. Replaces role, which is deprecated and holds the first entry.
                 items:
                   $ref: "#/components/schemas/ValueLabel"
         personalData:
@@ -1408,12 +1407,11 @@ components:
       type: object
       properties:
         role:
-          deprecated: true
-          description: "Deprecated: the first entry of roles. Kept so that clients of the single value keep working; use roles."
-          allOf:
-            - $ref: "#/components/schemas/ValueLabel"
+          $ref: "#/components/schemas/ValueLabel"
         roles:
           type: array
+          description: >-
+            Roles of the attribution. Replaces role, which is deprecated and holds the first entry.
           items:
             $ref: "#/components/schemas/ValueLabel"
         agent:

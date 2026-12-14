@@ -49,7 +49,10 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "hasVersions", source = "hasVersion")
     @Mapping(target = "publishers", source = "publisher")
     @Mapping(target = "languages", source = "language")
-    @Mapping(target = "dcatType", source = "dcatType")
+    @Mapping(target = "url", source = "url", qualifiedByName = "firstText")
+    @Mapping(target = "urls", source = "url")
+    @Mapping(target = "dcatType", source = "dcatType", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "dcatTypes", source = "dcatType")
     @Mapping(target = "catalogue", ignore = true)
     @Mapping(target = "qualifiedAttribution", source = "qualifiedAttribution")
     @Mapping(target = "provenanceActivity", source = "wasGeneratedBy") // Discrepancy between CKAN field name and Discovery Service field name to not break existing mapping. CKAN field is "was_generated_by" and Discovery Service field is "provenanceActivity" for now.
@@ -135,8 +138,10 @@ public interface CkanDatasetsMapper {
                 .build();
     }
 
-    @Mapping(target = "accessUrl", source = "accessUrl")
-    @Mapping(target = "downloadUrl", source = "downloadUrl")
+    @Mapping(target = "accessUrl", source = "accessUrl", qualifiedByName = "firstText")
+    @Mapping(target = "accessUrls", source = "accessUrl")
+    @Mapping(target = "downloadUrl", source = "downloadUrl", qualifiedByName = "firstText")
+    @Mapping(target = "downloadUrls", source = "downloadUrl")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "format", source = "format")
     @Mapping(target = "languages", source = "language")
@@ -153,7 +158,8 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "checksum", source = ".", qualifiedByName = "checksumValue")
     @Mapping(target = "checksumAlgorithm", source = ".", qualifiedByName = "checksumAlgorithm")
     @Mapping(target = "hasPolicy", source = "hasPolicy")
-    @Mapping(target = "rights", source = "rights")
+    @Mapping(target = "rights", source = "rights", qualifiedByName = "firstRightsLabel")
+    @Mapping(target = "rightsStatements", source = "rights")
     @Mapping(target = "availability", source = "availability")
     @Mapping(target = "status", source = "status")
     @Mapping(target = "temporalResolution", source = "temporalResolution")
@@ -311,8 +317,10 @@ public interface CkanDatasetsMapper {
     ContactPoint map(CkanContactPoint ckanContactPoint);
 
     @Mapping(target = "name", source = "name")
-    @Mapping(target = "email", source = "email")
-    @Mapping(target = "url", source = "url")
+    @Mapping(target = "email", source = "email", qualifiedByName = "firstText")
+    @Mapping(target = "emails", source = "email")
+    @Mapping(target = "url", source = "url", qualifiedByName = "firstText")
+    @Mapping(target = "urls", source = "url")
     @Mapping(target = "homepage", source = "homepage")
     @Mapping(target = "type", source = "type")
     @Mapping(target = "publisherNote", source = "publisherNote")
@@ -326,6 +334,46 @@ public interface CkanDatasetsMapper {
     @Mapping(target = "specialOpeningHours", source = "specialOpeningHours")
     @Mapping(target = "spatial", ignore = true)
     Agent map(CkanAgent ckanAgent);
+
+    @Mapping(target = "relation", source = "relation", qualifiedByName = "firstText")
+    @Mapping(target = "relations", source = "relation")
+    @Mapping(target = "role", source = "role", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "roles", source = "role")
+    RetrievedDatasetQualifiedRelationInner map(CkanPackageQualifiedRelationInner relation);
+
+    @Mapping(target = "role", source = "role", qualifiedByName = "firstValueLabel")
+    @Mapping(target = "roles", source = "role")
+    @Mapping(target = "agent", source = "agent")
+    QualifiedAttribution map(CkanPackageQualifiedAttributionInner attribution);
+
+    /*
+     * The deprecated single-value fields of the API hold the first entry of their list field, so
+     * that clients written for one value keep working. Nothing is lost: the list field holds every
+     * entry. A profile that serves one value (gdi_current) gives the same output as before lists.
+     */
+    @Named("firstText")
+    default String firstText(List<String> values) {
+        if (values == null) {
+            return null;
+        }
+
+        return values.stream().filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    @Named("firstValueLabel")
+    default ValueLabel firstValueLabel(List<CkanValueLabel> values) {
+        if (values == null) {
+            return null;
+        }
+
+        return values.stream().map(this::map).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The label of the first rights statement: its text, or its IRI when it has no text. */
+    @Named("firstRightsLabel")
+    default String firstRightsLabel(List<CkanRight> rights) {
+        return mapRights(rights).stream().findFirst().map(ValueLabel::getLabel).orElse(null);
+    }
 
     @Mapping(target = "title", source = ".", qualifiedByName = "variableGroupTitle")
     VariableGroup map(CkanVariableGroup group);

@@ -5,6 +5,7 @@
 package io.github.genomicdatainfrastructure.discovery.config;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.github.genomicdatainfrastructure.discovery.datasets.infrastructure.ckan.mapper.CkanDatasetsMapper;
@@ -70,24 +71,51 @@ class MetadataProfileShapesTest {
                 """;
 
         @Test
-        void single_values_are_read_as_one_entry_lists() throws JsonProcessingException {
+        void single_values_fill_the_single_value_fields_and_one_entry_lists() throws JsonProcessingException {
             var dataset = retrieve(DATASET);
 
-            assertThat(dataset.getUrl()).containsExactly("https://example.org/landing");
-            assertThat(dataset.getDcatType()).extracting(ValueLabel::getLabel)
+            assertThat(dataset.getUrl()).isEqualTo("https://example.org/landing");
+            assertThat(dataset.getUrls()).containsExactly("https://example.org/landing");
+            assertThat(dataset.getDcatType().getLabel()).isEqualTo("Type A");
+            assertThat(dataset.getDcatTypes()).extracting(ValueLabel::getLabel)
                     .containsExactly("Type A");
 
             Agent publisher = dataset.getPublishers().getFirst();
-            assertThat(publisher.getEmail()).containsExactly("p@example.org");
-            assertThat(publisher.getUrl()).containsExactly("https://publisher.example.org");
+            assertThat(publisher.getEmail()).isEqualTo("p@example.org");
+            assertThat(publisher.getEmails()).containsExactly("p@example.org");
+            assertThat(publisher.getUrl()).isEqualTo("https://publisher.example.org");
+            assertThat(publisher.getUrls()).containsExactly("https://publisher.example.org");
 
             var distribution = dataset.getDistributions().getFirst();
-            assertThat(distribution.getAccessUrl()).containsExactly("https://example.org/access");
-            assertThat(distribution.getDownloadUrl()).containsExactly(
+            assertThat(distribution.getAccessUrl()).isEqualTo("https://example.org/access");
+            assertThat(distribution.getAccessUrls()).containsExactly("https://example.org/access");
+            assertThat(distribution.getDownloadUrl()).isEqualTo("https://example.org/download");
+            assertThat(distribution.getDownloadUrls()).containsExactly(
                     "https://example.org/download");
-            assertThat(distribution.getRights()).extracting(ValueLabel::getValue,
+            assertThat(distribution.getRights()).isEqualTo("Open access");
+            assertThat(distribution.getRightsStatements()).extracting(ValueLabel::getValue,
                     ValueLabel::getLabel)
                     .containsExactly(tuple("Open access", "Open access"));
+        }
+
+        /*
+         * The API before lists: a client written for it reads the same JSON types for a gdi_current
+         * dataset. The single-value fields are texts and objects, never arrays.
+         */
+        @Test
+        void the_single_value_fields_keep_the_json_types_of_the_api_before_lists() throws JsonProcessingException {
+            JsonNode json = objectMapper.valueToTree(retrieve(DATASET));
+
+            assertThat(json.get("url").isTextual()).isTrue();
+            assertThat(json.get("dcatType").isObject()).isTrue();
+            var publisher = json.get("publishers").get(0);
+            assertThat(publisher.get("email").isTextual()).isTrue();
+            assertThat(publisher.get("url").isTextual()).isTrue();
+            var distribution = json.get("distributions").get(0);
+            assertThat(distribution.get("accessUrl").isTextual()).isTrue();
+            assertThat(distribution.get("downloadUrl").isTextual()).isTrue();
+            assertThat(distribution.get("rights").isTextual()).isTrue();
+            assertThat(distribution.get("rights").asText()).isEqualTo("Open access");
         }
 
         @Test
@@ -190,20 +218,44 @@ class MetadataProfileShapesTest {
         void lists_keep_every_value() throws JsonProcessingException {
             var dataset = retrieve(DATASET);
 
-            assertThat(dataset.getUrl()).containsExactly("https://example.org/a",
+            assertThat(dataset.getUrls()).containsExactly("https://example.org/a",
                     "https://example.org/b");
-            assertThat(dataset.getDcatType()).extracting(ValueLabel::getLabel)
+            assertThat(dataset.getDcatTypes()).extracting(ValueLabel::getLabel)
                     .containsExactly("Type A", "Type B");
 
             Agent publisher = dataset.getPublishers().getFirst();
-            assertThat(publisher.getEmail()).containsExactly("a@example.org", "b@example.org");
-            assertThat(publisher.getUrl()).containsExactly("https://publisher.example.org/1",
+            assertThat(publisher.getEmails()).containsExactly("a@example.org", "b@example.org");
+            assertThat(publisher.getUrls()).containsExactly("https://publisher.example.org/1",
                     "https://publisher.example.org/2");
             assertThat(publisher.getTelephone()).containsExactly("+31 20 1234567");
             assertThat(publisher.getOpeningHours()).hasSize(1);
             assertThat(publisher.getOpeningHours().getFirst().getFrequency())
                     .containsExactly("Mo-Fr");
             assertThat(publisher.getSpecialOpeningHours()).isEmpty();
+        }
+
+        @Test
+        void the_single_value_fields_hold_the_first_entry() throws JsonProcessingException {
+            var dataset = retrieve(DATASET);
+
+            assertThat(dataset.getUrl()).isEqualTo("https://example.org/a");
+            assertThat(dataset.getDcatType().getLabel()).isEqualTo("Type A");
+
+            Agent publisher = dataset.getPublishers().getFirst();
+            assertThat(publisher.getEmail()).isEqualTo("a@example.org");
+            assertThat(publisher.getUrl()).isEqualTo("https://publisher.example.org/1");
+
+            var relation = dataset.getQualifiedRelation().getFirst();
+            assertThat(relation.getRelation()).isEqualTo("http://example.org/rel/1");
+            assertThat(relation.getRole().getLabel()).isEqualTo("Role A");
+            assertThat(dataset.getQualifiedAttribution().getFirst().getRole().getLabel())
+                    .isEqualTo("Role B");
+
+            var distribution = dataset.getDistributions().getFirst();
+            assertThat(distribution.getAccessUrl()).isEqualTo("https://example.org/access/1");
+            assertThat(distribution.getDownloadUrl()).isEqualTo("https://example.org/download");
+            // The label of the first statement, as the single rights text was before lists
+            assertThat(distribution.getRights()).isEqualTo("Licence");
         }
 
         @Test
@@ -220,9 +272,9 @@ class MetadataProfileShapesTest {
             assertThat(custodian.getUri()).isEqualTo("https://example.org/custodian");
             assertThat(custodian.getName()).isEqualTo("Custodian");
             assertThat(custodian.getType().getLabel()).isEqualTo("Agent type");
-            assertThat(custodian.getEmail()).containsExactly("c@example.org");
+            assertThat(custodian.getEmails()).containsExactly("c@example.org");
 
-            assertThat(dataset.getHdabCoordinator().getFirst().getUrl())
+            assertThat(dataset.getHdabCoordinator().getFirst().getUrls())
                     .containsExactly("https://example.org/coordinator");
         }
 
@@ -251,13 +303,13 @@ class MetadataProfileShapesTest {
             var dataset = retrieve(DATASET);
 
             var relation = dataset.getQualifiedRelation().getFirst();
-            assertThat(relation.getRelation()).containsExactly("http://example.org/rel/1",
+            assertThat(relation.getRelations()).containsExactly("http://example.org/rel/1",
                     "http://example.org/rel/2");
-            assertThat(relation.getRole()).extracting(ValueLabel::getLabel)
+            assertThat(relation.getRoles()).extracting(ValueLabel::getLabel)
                     .containsExactly("Role A");
 
             var attribution = dataset.getQualifiedAttribution().getFirst();
-            assertThat(attribution.getRole()).extracting(ValueLabel::getLabel)
+            assertThat(attribution.getRoles()).extracting(ValueLabel::getLabel)
                     .containsExactly("Role B");
         }
 
@@ -265,11 +317,11 @@ class MetadataProfileShapesTest {
         void a_distribution_keeps_its_lists_rights_and_checksum_entity() throws JsonProcessingException {
             var distribution = retrieve(DATASET).getDistributions().getFirst();
 
-            assertThat(distribution.getAccessUrl()).containsExactly("https://example.org/access/1",
+            assertThat(distribution.getAccessUrls()).containsExactly("https://example.org/access/1",
                     "https://example.org/access/2");
-            assertThat(distribution.getDownloadUrl()).containsExactly(
+            assertThat(distribution.getDownloadUrls()).containsExactly(
                     "https://example.org/download");
-            assertThat(distribution.getRights()).extracting(ValueLabel::getValue,
+            assertThat(distribution.getRightsStatements()).extracting(ValueLabel::getValue,
                     ValueLabel::getLabel)
                     .containsExactly(
                             tuple("https://example.org/licence", "Licence"),
@@ -312,9 +364,11 @@ class MetadataProfileShapesTest {
                        "rights": ["", {"label": " "}, "Real"]}]}
                     """);
 
-            assertThat(dataset.getDistributions().getFirst().getRights())
+            var distribution = dataset.getDistributions().getFirst();
+            assertThat(distribution.getRightsStatements())
                     .extracting(ValueLabel::getValue)
                     .containsExactly("Real");
+            assertThat(distribution.getRights()).isEqualTo("Real");
         }
 
         @Test

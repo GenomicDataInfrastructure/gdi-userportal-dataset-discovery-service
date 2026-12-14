@@ -490,8 +490,13 @@ components:
           format: date-time
           title: Dataset modified at
         url:
-          type: array
+          type: string
           title: Dataset URL
+          deprecated: true
+          description: "Deprecated: the first entry of urls. Kept so that clients of the single value keep working; use urls."
+        urls:
+          type: array
+          title: Dataset URLs
           description: Landing pages of the dataset.
           items:
             type: string
@@ -536,6 +541,11 @@ components:
             $ref: "#/components/schemas/RetrievedDistribution"
           title: Distributions
         dcatType:
+          deprecated: true
+          description: "Deprecated: the first entry of dcatTypes. Kept so that clients of the single value keep working; use dcatTypes."
+          allOf:
+            - $ref: "#/components/schemas/ValueLabel"
+        dcatTypes:
           type: array
           items:
             $ref: "#/components/schemas/ValueLabel"
@@ -656,10 +666,19 @@ components:
             type: object
             properties:
               relation:
+                type: string
+                deprecated: true
+                description: "Deprecated: the first entry of relations. Kept so that clients of the single value keep working; use relations."
+              relations:
                 type: array
                 items:
                   type: string
               role:
+                deprecated: true
+                description: "Deprecated: the first entry of roles. Kept so that clients of the single value keep working; use roles."
+                allOf:
+                  - $ref: "#/components/schemas/ValueLabel"
+              roles:
                 type: array
                 items:
                   $ref: "#/components/schemas/ValueLabel"
@@ -771,8 +790,13 @@ components:
       type: object
       properties:
         accessUrl:
-          type: array
+          type: string
           title: Access URL
+          deprecated: true
+          description: "Deprecated: the first entry of accessUrls. Kept so that clients of the single value keep working; use accessUrls."
+        accessUrls:
+          type: array
+          title: Access URLs
           items:
             type: string
         applicableLegislation:
@@ -797,8 +821,13 @@ components:
           items:
             type: string
         downloadUrl:
-          type: array
+          type: string
           title: Download URL
+          deprecated: true
+          description: "Deprecated: the first entry of downloadUrls. Kept so that clients of the single value keep working; use downloadUrls."
+        downloadUrls:
+          type: array
+          title: Download URLs
           items:
             type: string
         hasPolicy:
@@ -833,6 +862,13 @@ components:
           items:
             $ref: "#/components/schemas/TimeWindow"
         rights:
+          type: string
+          deprecated: true
+          description: >-
+            Deprecated: the label (the text, or the IRI when there is no text) of the first entry of
+            rightsStatements. Kept so that clients of the single text keep working; use
+            rightsStatements.
+        rightsStatements:
           type: array
           description: >-
             Rights statements. The value is the IRI of the statement, or its text when it has no IRI
@@ -1061,13 +1097,23 @@ components:
           type: string
           title: name
         email:
-          type: array
+          type: string
           title: email
+          deprecated: true
+          description: "Deprecated: the first entry of emails. Kept so that clients of the single value keep working; use emails."
+        emails:
+          type: array
+          title: emails
           items:
             type: string
         url:
-          type: array
+          type: string
           title: url
+          deprecated: true
+          description: "Deprecated: the first entry of urls. Kept so that clients of the single value keep working; use urls."
+        urls:
+          type: array
+          title: urls
           items:
             type: string
         telephone:
@@ -1362,6 +1408,11 @@ components:
       type: object
       properties:
         role:
+          deprecated: true
+          description: "Deprecated: the first entry of roles. Kept so that clients of the single value keep working; use roles."
+          allOf:
+            - $ref: "#/components/schemas/ValueLabel"
+        roles:
           type: array
           items:
             $ref: "#/components/schemas/ValueLabel"

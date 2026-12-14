@@ -56,7 +56,12 @@ class RetrieveDatasetTest extends BaseTest {
                 .then()
                 .statusCode(200)
                 .body("distributions[0].createdAt", startsWith("2024-01-01T00:00:00"))
-                .body("distributions[0].modifiedAt", startsWith("2024-02-02T00:00:00"));
+                .body("distributions[0].modifiedAt", startsWith("2024-02-02T00:00:00"))
+                // gdi_current serves one URL: the field keeps the text of the API before lists
+                .body("url", equalTo(
+                        "https://covid19initiatives.health-ri.nl/p/Project/27866022694497975"))
+                .body("urls", contains(
+                        "https://covid19initiatives.health-ri.nl/p/Project/27866022694497975"));
     }
 
     @Test
@@ -66,23 +71,30 @@ class RetrieveDatasetTest extends BaseTest {
                 .get("/api/v1/datasets/r8-dataset-0001")
                 .then()
                 .statusCode(200)
-                .body("url", contains("https://example.org/a", "https://example.org/b"))
-                .body("dcatType.label", contains("Type A", "Type B"))
+                .body("url", equalTo("https://example.org/a"))
+                .body("urls", contains("https://example.org/a", "https://example.org/b"))
+                .body("dcatType.label", equalTo("Type A"))
+                .body("dcatTypes.label", contains("Type A", "Type B"))
                 .body("alternativeTitle", contains("Alternative title"))
                 .body("hasStructuredData", equalTo(true))
-                .body("publishers[0].email", contains("a@example.org", "b@example.org"))
-                .body("publishers[0].url", contains("https://publisher.example.org/1",
+                .body("publishers[0].email", equalTo("a@example.org"))
+                .body("publishers[0].emails", contains("a@example.org", "b@example.org"))
+                .body("publishers[0].url", equalTo("https://publisher.example.org/1"))
+                .body("publishers[0].urls", contains("https://publisher.example.org/1",
                         "https://publisher.example.org/2"))
                 .body("publishers[0].telephone", contains("+31 20 1234567"))
                 .body("publishers[0].openingHours[0].description", equalTo("Weekdays"))
                 .body("custodian[0].name", equalTo("Custodian"))
-                .body("hdabCoordinator[0].url", contains("https://example.org/coordinator"))
+                .body("hdabCoordinator[0].urls", contains("https://example.org/coordinator"))
                 .body("variables[0].title", equalTo("Variable group"))
                 .body("variables[0].tables[0].columns[0].name", equalTo("age"))
-                .body("distributions[0].accessUrl", contains("https://example.org/access/1",
+                .body("distributions[0].accessUrl", equalTo("https://example.org/access/1"))
+                .body("distributions[0].accessUrls", contains("https://example.org/access/1",
                         "https://example.org/access/2"))
-                .body("distributions[0].rights[0].value", equalTo("https://example.org/licence"))
-                .body("distributions[0].rights[0].label", equalTo("Licence"))
+                .body("distributions[0].rights", equalTo("Licence"))
+                .body("distributions[0].rightsStatements[0].value",
+                        equalTo("https://example.org/licence"))
+                .body("distributions[0].rightsStatements[0].label", equalTo("Licence"))
                 .body("distributions[0].checksum", equalTo("abc123"))
                 .body("distributions[0].checksumAlgorithm.label", equalTo("SHA-256"))
                 .body("distributions[0].hasPolicy", equalTo("https://example.org/policy"));

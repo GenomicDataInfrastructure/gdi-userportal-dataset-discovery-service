@@ -10,23 +10,23 @@
     <properties>
         <assertj.version>3.27.7</assertj.version>
         <checkstyle-maven-plugin.version>3.3.1</checkstyle-maven-plugin.version>
-        <commons-lang3.version>3.21.0</commons-lang3.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <lombok.version>1.18.48</lombok.version>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <quarkus-openapi-generator.version>2.23.0</quarkus-openapi-generator.version>
+        <quarkus-openapi-generator.version>2.25.0</quarkus-openapi-generator.version>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.version>3.40.2</quarkus.platform.version>
         <skipITs>true</skipITs>
-        <surefire.version>3.6.1</surefire.version>
+        <surefire.version>3.7.0</surefire.version>
         <quarkus-wiremock.version>1.8.1</quarkus-wiremock.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <brotli4j.version>1.24.0</brotli4j.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
     </properties>
     <dependencyManagement>
         <dependencies>
